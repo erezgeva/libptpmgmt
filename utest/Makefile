@@ -8,7 +8,7 @@
 #
 ###############################################################################
 
-ifneq ($(filter utest $(UTEST_TGT),$(MAKECMDGOALS)),)
+ifneq ($(filter check utest $(UTEST_TGT),$(MAKECMDGOALS)),)
 ifneq ($(NONPHONY_TGT),)
 $(eval $(call phony,$(NONPHONY_TGT)))
 GTEST_FILTERS:=--gtest_filter=*$(NONPHONY_TGT)*
@@ -19,10 +19,11 @@ LUA_FILTERS:=-v -p $(NONPHONY_TGT)
 TCL_FILTERS:=-verbose "pass body erro" -match "*$(NONPHONY_TGT)*"
 CRTEST_FILTERS:=--filter $(NONPHONY_TGT)
 endif # NONPHONY_TGT
-endif # filter utest,$(MAKECMDGOALS)
+endif # filter check utest,$(MAKECMDGOALS)
 
 utest_lang: $(UTEST_TGT_LNG)
 utest: utest_cpp utest_lang utest_c utest_clkmgr
+check: utest
 
 TEST_LIBSYS:=$(OBJ_DIR)/libsys.so
 $(TEST_LIBSYS): utest/libsys.cpp | $(OBJ_DIR)

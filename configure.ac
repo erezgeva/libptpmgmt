@@ -31,6 +31,10 @@ AC_PROG_GREP
 AC_PROG_EGREP
 AC_PROG_FGREP
 AC_PROG_SED
+AC_PROG_AR
+# runs the C preprocessor
+AC_PROG_CPP
+AC_PROG_MAKE_SET
 
 #----------------------------------------------------------------
 # Macros
@@ -297,6 +301,10 @@ AS_UNSET([HAVE_SYS_UN_H])
 AS_UNSET([HAVE_GETOPT_H])
 AS_UNSET([HAVE_SYS_TYPES_H])
 AS_UNSET([HAVE_UNISTD_H])
+AS_UNSET([HAVE_STDBOOL_H])
+AS_UNSET([HAVE_STDIO_H])
+AS_UNSET([HAVE_STRING_H])
+AS_UNSET([HAVE_STDINT_H])
 
 AC_ARG_WITH([pmc-flags],
             [AS_HELP_STRING([--with-pmc-flags=flags],
@@ -341,15 +349,41 @@ dnl Restore C++ compiler flags
 AS_VAR_COPY([CPPFLAGS], [ptpm_keep_cppflags])
 
 dnl POSIX/GNU headers included by inner source code
+AC_CHECK_INCLUDES_DEFAULT
 AC_CHECK_HEADERS([byteswap.h dirent.h dlfcn.h endian.h fcntl.h pwd.h poll.h
    sys/ioctl.h sys/select.h sys/socket.h sys/time.h sys/timex.h
-   net/if.h arpa/inet.h netinet/in.h])
+   net/if.h arpa/inet.h netinet/in.h stdint.h syslog.h unistd.h])
+AC_HEADER_STDBOOL
 AC_FUNC_STRERROR_R
+AC_FUNC_ERROR_AT_LINE
+AC_FUNC_MALLOC
+AC_FUNC_REALLOC
 AC_CHECK_FUNCS([strtok_r strtok_s strnlen_s strerror_s strerrorlen_s
-   strerrorname_np strerrordesc_np])
+   strerrorname_np strerrordesc_np atexit clock_gettime floor memset
+   pow realpath socket strcasecmp strchr strdup strerror strrchr strtol
+   strtoul strtoumax])
+AC_TYPE_INT16_T
+AC_TYPE_INT32_T
+AC_TYPE_INT64_T
+AC_TYPE_INT8_T
+AC_TYPE_MODE_T
+AC_TYPE_PID_T
+AC_TYPE_SIZE_T
+AC_TYPE_SSIZE_T
+AC_TYPE_UID_T
+AC_TYPE_UINT16_T
+AC_TYPE_UINT32_T
+AC_TYPE_UINT64_T
+AC_TYPE_UINT8_T
+AC_CHECK_TYPES([ptrdiff_t])
+AC_C_INLINE
 AC_CONFIG_HEADERS([src/config.h])
 
 dnl POSIX/GNU headers included by library public headers
+AC_CHECK_HEADER([stdint.h], [AS_VAR_SET([HAVE_STDINT_H], [1])])
+AC_CHECK_HEADER([string.h], [AS_VAR_SET([HAVE_STRING_H], [1])])
+AC_CHECK_HEADER([stdio.h], [AS_VAR_SET([HAVE_STDIO_H], [1])])
+AC_CHECK_HEADER([stdbool.h], [AS_VAR_SET([HAVE_STDBOOL_H], [1])])
 AC_CHECK_HEADER([unistd.h], [AS_VAR_SET([HAVE_UNISTD_H], [1])])
 AC_CHECK_HEADER([sys/types.h], [AS_VAR_SET([HAVE_SYS_TYPES_H], [1])])
 AC_CHECK_HEADER([sys/un.h], [AS_VAR_SET([HAVE_SYS_UN_H], [1])])
@@ -375,6 +409,10 @@ AC_SUBST([HAVE_SYS_UN_H])
 AC_SUBST([HAVE_GETOPT_H])
 AC_SUBST([HAVE_SYS_TYPES_H])
 AC_SUBST([HAVE_UNISTD_H])
+AC_SUBST([HAVE_STDBOOL_H])
+AC_SUBST([HAVE_STDIO_H])
+AC_SUBST([HAVE_STRING_H])
+AC_SUBST([HAVE_STDINT_H])
 
 #----------------------------------------------------------------
 # Selecting of init systems for Clock Manager proxy

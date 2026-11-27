@@ -9,6 +9,8 @@
  *
  */
 
+#include <atomic>
+
 #include "client/client_state.hpp"
 #include "client/connect_msg.hpp"
 #include "common/print.hpp"
@@ -125,25 +127,31 @@ TEST_F(ClientStateTest, connectAndReply)
         ASSERT_TRUE(initResult);
     }
     timespec lastConnectTime = {};
-    bool result = false;
+    std::atomic_bool result(false);
     // Simulate client not able to connect to proxy within timeout
     EXPECT_FALSE(ClientState::get_connected());
-    ASSERT_FALSE(ClientState::connect(1000, &lastConnectTime));
+    ASSERT_FALSE(ClientState::connect(500, &lastConnectTime));
     EXPECT_FALSE(ClientState::get_connected());
     EXPECT_EQ(ClientState::get_sessionId(), InvalidSessionId);
     EXPECT_EQ(lastConnectTime.tv_sec, 0);
-    // Simulate client able to connect to proxy
-    // Create a thread to run so that in parallel can simulate the proxy respond
+    /*
+     * Simulate client connecting to proxy
+     * We create a thread to send the connection request while responding
+     * in parallel, the connect should wait longer than the sleep
+     * before responding, to ensure thread do not miss the reply!
+     */
     std::thread connectThread([&]() {
-        result = ClientState::connect(1000, &lastConnectTime);
+        result.store(ClientState::connect(500, &lastConnectTime));
     });
-    usleep(1000);
+    std::this_thread::yield(); // Ensure we let the thread run!
+    // Wait 20 milliseconds, to ensure the message pass through the queue
+    usleep(20 * 1000);
     // Set the session ID directly for testing purposes
     // Assume client received reply from proxy and call connectReply()
     ClientState::connectReply(12345);
     // Wait for the thread to finish
     connectThread.join();
-    ASSERT_TRUE(result);
+    ASSERT_TRUE(result.load());
     EXPECT_TRUE(ClientState::get_connected());
     EXPECT_EQ(ClientState::get_clientID(), mqListenerName);
     EXPECT_EQ(ClientState::get_sessionId(), 12345);

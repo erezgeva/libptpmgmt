@@ -15,12 +15,38 @@
 
 /** @cond internal */
 
+/* Defined if we have the C99 <stdint.h> header.
+ * Fixed-width integer types
+ */
+#undef __PTPMGMT_HAVE_STDINT_H
+
+/* Defined if we have the <string.h> header.
+ * String handling
+ */
+#undef __PTPMGMT_HAVE_STRING_H
+
+/* Defined if we have the <stdio.h> header.
+ * Input/output
+ */
+#undef __PTPMGMT_HAVE_STDIO_H
+
+/* Defined if we have the C99-C17 <stdbool.h> header.
+ * Macros for boolean type
+ */
+#undef __PTPMGMT_HAVE_STDBOOL_H
+
 #ifdef __cplusplus
 /* system headers used by all modules */
 #include <string>
+#ifdef __PTPMGMT_HAVE_STDINT_H
 #include <cstdint>
+#endif
+#ifdef __PTPMGMT_HAVE_STRING_H
 #include <cstring>
+#endif
+#ifdef __PTPMGMT_HAVE_STDIO_H
 #include <cstdio>
+#endif
 
 #ifndef __PTPMGMT_NAMESPACE_BEGIN
 /** Define start of namespace block */
@@ -35,10 +61,16 @@
 
 #else /* __cplusplus */
 
+#ifdef __PTPMGMT_HAVE_STDINT_H
 #include <stdint.h>
+#endif
+#ifdef __PTPMGMT_HAVE_STRING_H
 #include <string.h>
+#endif
+#ifdef __PTPMGMT_HAVE_STDIO_H
 #include <stdio.h>
-#if !defined __STDC_VERSION__ || __STDC_VERSION__ < 202311L
+#endif
+#ifdef __PTPMGMT_HAVE_STDBOOL_H
 #include <stdbool.h>
 #endif
 

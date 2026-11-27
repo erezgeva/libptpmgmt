@@ -113,6 +113,6 @@ endif # JAVA_JUNIT
 ifdef JAVA_JNI_DIR
 install_java:
 	$(Q)$(INSTALL_FOLDER) $(DESTDIR)$(JAVA_JNI_DIR) $(DESTDIR)$(JAVA_JAR_DIR)
-	cp -a $(JAVA_D)/*.so $(DESTDIR)$(JAVA_JNI_DIR)
-	cp -a $(JAVA_D)/*.jar $(DESTDIR)$(JAVA_JAR_DIR)
+	cp -a $(JAVA_D)/lib[cp]*.so $(DESTDIR)$(JAVA_JNI_DIR)
+	cp -a $(JAVA_D)/[cp]*.jar $(DESTDIR)$(JAVA_JAR_DIR)
 endif

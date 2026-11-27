@@ -116,7 +116,7 @@ main()
  if [[ $jobs -le 0 ]]; then
    jobs=1
  fi
- local n m out distclean_list dist dname dist_clean_more
+ local n m out dist dname dist_clean_more
  local -i last_ret
  distribution
  if [[ "$dist" != "gentoo" ]]; then
@@ -135,10 +135,10 @@ main()
    local -r color_norm=${esc}00m
    printf "$color_norm"
  fi
- local clean_list="autom4te.cache/ m4/ config.log config.status"
- clean_list+=" config.guess config.sub ltmain.sh configure defs.mk"
- clean_list+=" src/config.h src/config.h.in install-sh aclocal.m4 libtool"
- for n in */.upgrade_cockie; do
+ local clean_list="config.log config.status defs.mk src/config.h libtool"
+ local distclean_list="autom4te.cache/ m4/ ltmain.sh configure
+   src/config.h.in install-sh aclocal.m4 config.guess config.sub"
+ for n in */.upgrade_cockie tools/git*_params; do
    ! [[ -f "$n" ]] || distclean_list+=" $n"
  done
  for n in */pkgs/; do

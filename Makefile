@@ -202,7 +202,9 @@ CLKMGR_NAME:=clkmgr
 OBJ_DIR:=objs
 GITHUB_REP=https://github.com/erezgeva/libptpmgmt
 
-CONF_FILES:=configure src/config.h.in
+CONF_FILES:=configure $(SRC)/config.h.in
+CONF_FILES_MORE:=config.guess config.sub install-sh ltmain.sh aclocal.m4\
+  m4/libtool.m4 m4/lt~obsolete.m4 m4/ltoptions.m4 m4/ltsugar.m4 m4/ltversion.m4
 SONAME:=.$(ver_maj)
 LIB_NAME:=libptpmgmt
 LIB_NAME_SO:=$(LIB_D)/$(LIB_NAME).so
@@ -268,8 +270,8 @@ UTEST_HMAC:=$(addprefix utest_,ssl gcrypt gnutls nettle no_hmac dyn_hmac)
 CLKMGR_UTESTS:=$(addprefix utest_clkmgr_,client client_state common message\
   proxy api)
 INS_TGT:=install_main $(addprefix install_,$(TGT_LNG)) install_clkmgr
-PHONY_TGT:=all clean distclean format install deb deb_arc deb_clean\
-  doxygen checkall help srcpkg rpm pkg gentoo utest config\
+PHONY_TGT:=all clean distclean format install deb deb_arc deb_clean dist\
+  doxygen checkall help srcpkg rpm pkg gentoo utest check TAGS config\
   $(UTEST_TGT) $(INS_TGT) utest_lua_a uctest $(UTEST_HMAC) $(CLKMGR_UTESTS)\
   $(addprefix utest_js_,jsc v8 napi) install_js_napi\
   $(addprefix utest_lua_,$(LUA_VERS))
@@ -286,16 +288,16 @@ SRC_NAME:=$(LIB_NAME)-$(ver_maj).$(ver_min)
 ifneq ($(call which,git),)
 INSIDE_GIT!=git rev-parse --is-inside-work-tree 2>/dev/null
 endif
-SRC_FILES_DIR:=$(wildcard README.md t*/*.p* */*/*.m4 .reuse/*\
-  */*.opt configure.ac src/*.m4 */*.md t*/*.sh w*/*/*.sh swig/*/*\
+SRC_FILES_MAN:=$(wildcard README.md t*/*.p* */*/*.m4 .reuse/*\
+  */*.opt configure.ac $(SRC)/*.m4 */*.md t*/*.sh w*/*/*.sh swig/*/* \
   */*.i */*/msgCall.i */*/warn.i $(CLKMGR_DIR)/*/*.i man/*\
   $(PMC_DIR)/*.[ch]* */Makefile w*/*/Makefile\
   $(CLKMGR_DIR)/proxy/*.json $(CLKMGR_DIR)/image/* */go/*unit_test/*.go\
   */*/*gtest*/*.go LICENSES/* *.in tools/*.in $(HMAC_SRC)/*.cpp\
   */*/*/phc*.go $(JSC_RUN_SRC) $(JS_D)/$(SWIG_LNAME).js\
   $(CLKMGR_DIR)/proxy/*.*.in $(CLKMGR_DIR)/proxy/*.sh)\
-  $(CLKMGR_DIR)/utest/Makefile\
-  src/ver.h.in src/name.h.in $(SRCS) $(HEADERS_SRCS) LICENSE\
+  $(CLKMGR_DIR)/utest/Makefile $(CONF_FILES) $(CONF_FILES_MORE)\
+  $(SRC)/ver.h.in $(SRC)/name.h.in $(SRCS) $(HEADERS_SRCS) LICENSE\
   $(MAKEFILE_LIST) credits $(CLKMGR_DIR)/credits $(SRCS_CLKMGR)\
   $(HEADERS_SRCS_CLKMGR)
 ifeq ($(INSIDE_GIT),true)
@@ -305,20 +307,22 @@ SRC_FILES!=git ls-files $(foreach n,archlinux debian rpm sample gentoo\
   $(CLKMGR_DIR)/tool $(CLKMGR_DIR)/utest/*.cpp,':!/:$n')\
   ':!:*.gitignore' ':!*/*/test.*' ':!*/*/clkmgr_test.*' ':!*/*/utest.*'\
   ':!*/*/utestSig.*' ':!./REUSE.toml'
+SRC_FILES+=$(CONF_FILES) $(CONF_FILES_MORE)
 GIT_ROOT!=git rev-parse --show-toplevel
 ifeq ($(GIT_ROOT),$(CURDIR))
 # compare manual source list to git based:
-diff1:=$(filter-out $(SRC_FILES_DIR),$(SRC_FILES))
-diff2:=$(filter-out $(SRC_FILES),$(SRC_FILES_DIR))
+diff1:=$(filter-out $(SRC_FILES_MAN),$(SRC_FILES))
+diff2:=$(filter-out $(SRC_FILES),$(SRC_FILES_MAN))
 ifneq ($(diff1),)
-$(info $(COLOR_WARNING)source files missed in SRC_FILES_DIR: $(diff1)$(COLOR_NORM))
+$(info $(COLOR_WARNING)source files missed in SRC_FILES_MAN: $(diff1)$(COLOR_NORM))
 endif
 ifneq ($(diff2),)
-$(info $(COLOR_WARNING)source files present only in SRC_FILES_DIR: $(diff2))
+$(info $(COLOR_WARNING)source files present only in SRC_FILES_MAN: $(diff2)\
+  $(COLOR_NORM))
 endif
 endif # ($(GIT_ROOT),$(CURDIR))
 else # ($(INSIDE_GIT),true)
-SRC_FILES:=$(SRC_FILES_DIR)
+SRC_FILES:=$(SRC_FILES_MAN)
 endif # ($(INSIDE_GIT),true)
 
 ###############################################################################
@@ -506,7 +510,8 @@ $(PUB)/ver.h: $(SRC)/ver.h.in
 	  PACKAGE_VERSION_VAL PACKAGE_VERSION,-e 's!@$n@!$($n)!') $< > $@
 
 HAVE_LIST:=$(foreach n,UNISTD_H SYS_TYPES_H SYS_UN_H NETINET_IN_H\
-	  GETOPT_H,$(if $(HAVE_$(n)), HAVE_$n))
+	  GETOPT_H STDBOOL_H STDIO_H STRING_H STDINT_H\
+	  ,$(if $(HAVE_$(n)), HAVE_$n))
 $(PUB)/name.h: $(SRC)/name.h.in
 	$(Q_GEN)$(SED) $(foreach n,$(HAVE_LIST),\
 	  -e 's!undef __PTPMGMT_$(n)$$!define __PTPMGMT_$(n) 1!') $< > $@
@@ -677,6 +682,7 @@ endif
 ifdef CTAGS
 tags: $(CTAGS_DEPS)
 	$(Q_TAGS)$(CTAGS) -R $^
+TAGS: tags
 ALL+=tags
 endif # CTAGS
 
@@ -818,6 +824,7 @@ LIB_SRC:=$(SRC_NAME).txz
 $(LIB_SRC): $(SRC_FILES)
 	$(Q_TAR)$(TAR) $@ $^ --transform "s!^!$(SRC_NAME)/!S"
 srcpkg: $(LIB_SRC)
+dist: $(LIB_SRC)
 
 ####### RPM build #######
 ifneq ($(call which,rpmbuild),)
@@ -850,11 +857,12 @@ endif # which ebuild
 
 ifeq ($(filter distclean,$(MAKECMDGOALS)),)
 ifneq ($(wildcard configure),)
-src/config.h.in: configure.ac
+$(SRC)/config.h.in: configure.ac
 	$(Q)autoheader
 endif
 configure: configure.ac
 	$(Q)autoreconf -i
+$(CONF_FILES_MORE): configure
 ifneq ($(filter config,$(MAKECMDGOALS)),)
 ifneq ($(NONPHONY_TGT_ALL),)
 $(eval $(call phony,$(NONPHONY_TGT_ALL)))
@@ -924,9 +932,8 @@ CLEAN_DIRS:=$(filter %/, $(wildcard wrappers/lua/*/ wrappers/python/*/\
   $(LIB_D) wrappers/perl/auto $(CLKMGR_DIR)/doc wrappers/go/$(CLKMGR_NAME)\
   wrappers/go/$(SWIG_LNAME) wrappers/go/utest_help\
   $(filter-out %.md,$(wildcard doc/*))
-DISTCLEAN:=configure configure~ defs.mk aclocal.m4 libtool install-sh\
-  ltmain.sh src/config.h* config.*
-DISTCLEAN_DIRS:=autom4te.cache m4 $(CLKMGR_DIR)/sim
+DISTCLEAN:=configure~ defs.mk libtool $(SRC)/config.h config.log config.status
+DISTCLEAN_DIRS:=$(CLKMGR_DIR)/sim
 
 clean: deb_clean
 	$(Q_CLEAN)$(RM) $(CLEAN)
