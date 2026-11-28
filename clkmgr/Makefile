@@ -14,7 +14,8 @@ CLKMGR_PROXY_DIR:=$(CLKMGR_DIR)/proxy
 CLKMGR_UTEST_DIR:=$(CLKMGR_DIR)/utest
 CLKMGR_PUB_DIR:=$(CLKMGR_DIR)/pub
 
-CLKMGR_INIT_NAME:=$(CLKMGR_PROXY_DIR)/clkmgr-proxy
+CLKMGR_INIT_BNAME:=clkmgr-proxy
+CLKMGR_INIT_NAME:=$(CLKMGR_PROXY_DIR)/$(CLKMGR_INIT_BNAME)
 CLKMGR_LIB:=lib$(CLKMGR_NAME)
 CLKMGR_LIB_SO:=$(LIB_D)/$(CLKMGR_LIB).so
 CLKMGR_LIB_A:=$(LIB_D)/$(CLKMGR_LIB).a
@@ -93,15 +94,18 @@ endef
 
 rundir:=$(realpath $(runstatedir))
 INIT_DIR:=$(DESTDIR)$(sysconfdir)/init.d/clkmgr-proxy
+INIT_NAME:=$(INIT_DIR)/$(CLKMGR_INIT_BNAME).
 CLKMGR_INIT_FILES:=$(subst .in,,$(wildcard $(CLKMGR_INIT_NAME).*.in))
+CLKMGR_JSON_FILE:=$(DESTDIR)$(sysconfdir)/clkmgr/proxy_cfg.json
 $(CLKMGR_INIT_NAME).%: $(CLKMGR_INIT_NAME).%.in
 	$(Q_GEN)$(SED) $(foreach n,sysconfdir sbindir rundir,-e 's!@$n@!$($n)!') $< > $@
 
 install_clkmgr: $(CLKMGR_INIT_FILES)
 	$(Q)$(INSTALL_FOLDER) $(INCDIR) $(PKGCFGDIR)
 	$(INSTALL_PROGRAM) -D $(CLKMGR_PROXY) -t $(DESTDIR)$(sbindir)
-	$(INSTALL_DATA) -D $(CLKMGR_PROXY_DIR)/proxy_cfg.json -t\
-	  $(DESTDIR)$(sysconfdir)/clkmgr
+	if ! test -f $(CLKMGR_JSON_FILE)
+	  then $(INSTALL_DATA) -D $(CLKMGR_PROXY_DIR)/proxy_cfg.json -t\
+	  $(DESTDIR)$(sysconfdir)/clkmgr;fi
 	$(INSTALL_DATA) -D man/clkmgr_proxy.8 -t $(MANDIR)
 ifeq ($(USE_SYSTEMD),yes)
 	$(INSTALL_DATA) -D $(CLKMGR_INIT_NAME).service -t $(SYSTEMDDIR)
@@ -171,3 +175,29 @@ ifdef PANDOC
 	$(PANDOC) -s -t html $(CLKMGR_DIR)/clkmgr_proxy_cfg.md\
 	  >> $(DOCDIR)/clkmgr/clkmgr_proxy_cfg.5.html
 endif # PANDOC
+
+uninstall_clkmgr:
+	$Q$(RM) -R $(INCDIR)/clockmanager.h $(INCDIR)/$(CLKMGR_NAME)\
+	  $(DESTDIR)$(sbindir)/clkmgr_proxy $(MANDIR)/clkmgr_proxy.8\
+	  $(DESTDIR)$(mandir)/man5/clkmgr_proxy_cfg.5\
+	  $(DLIBDIR)/$(CLKMGR_LIB)*.so* $(DLIBDIR)/$(CLKMGR_LIB)*.a\
+	  $(SYSTEMDDIR)/$(CLKMGR_INIT_BNAME).s*
+ifdef PKG_CONFIG_DIR
+	$(RM) $(PKGCFGDIR)/*$(CLKMGR_NAME)*.pc
+endif
+ifneq ($(call which,diff),)
+	if test -f $(CLKMGR_JSON_FILE) &&\
+	  diff -qq $(CLKMGR_PROXY_DIR)/proxy_cfg.json $(CLKMGR_JSON_FILE) >/dev/null
+	then $(RM) $(CLKMGR_JSON_FILE);fi
+	for n in lsb openrc
+	do if test -f $(INIT_NAME)$$n && diff -qq $(CLKMGR_INIT_NAME).$$n\
+	  $(INIT_NAME)$$n >/dev/null;then $(RM) $(INIT_NAME)$$n;fi;done
+else
+	for n in $(CLKMGR_JSON_FILE) $(INIT_NAME)lsb\
+	  $(INIT_NAME)openrc
+	do if test -f "$$n"
+	then echo "We do not remove etc files: '$$n'";fi;done
+endif
+ifneq ($(USE_RUNIT),)
+	$(RM) $(DESTDIR)$(USE_RUNIT)/clkmgr-proxy/run/$(CLKMGR_INIT_BNAME).runit
+endif

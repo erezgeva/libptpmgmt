@@ -47,3 +47,7 @@ install_php:
 ifndef SKIP_CLKMGR
 	$(INSTALL_LIB) -D $(PHP_CLKMGR).so -t $(DESTDIR)$(PHP_SITE)
 endif
+
+uninstall_php:
+	$Q$(RM) $(DESTDIR)$(PHP_SITE)/$(SWIG_LNAME).so\
+	  $(DESTDIR)$(PHP_SITE)/$(CLKMGR_NAME).so

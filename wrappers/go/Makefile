@@ -139,3 +139,7 @@ ifndef SKIP_CLKMGR
 	$(SED) -i '1 i/* $(SPDXLI) $(SPDXBSD3)\n   $(SPDXCY_INTEL) */\n'\
 	  $(DESTDIR)$(GOROOT)/src/$(CLKMGR_NAME)/*
 endif
+
+uninstall_go:
+	$Q$(RM) -R $(DESTDIR)$(GOROOT)/src/$(SWIG_LNAME) \
+	  $(DESTDIR)$(GOROOT)/src/$(CLKMGR_NAME)

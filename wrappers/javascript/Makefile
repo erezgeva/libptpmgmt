@@ -164,3 +164,7 @@ endif # JSNAPIEN - Node.js N-API
 
 utest_javascript: $(addprefix utest_js_,jsc v8 napi)
 install_javascript: install_js_napi
+
+uninstall_javascript:
+	$Q$(RM) -R $(DESTDIR)$(NODENAPI_SYS_MODULES)/$(SWIG_LNAME)\
+	  $(DESTDIR)$(NODENAPI_SYS_MODULES)/$(CLKMGR_NAME)

@@ -116,3 +116,9 @@ install_java:
 	cp -a $(JAVA_D)/lib[cp]*.so $(DESTDIR)$(JAVA_JNI_DIR)
 	cp -a $(JAVA_D)/[cp]*.jar $(DESTDIR)$(JAVA_JAR_DIR)
 endif
+
+uninstall_java:
+	$Q$(RM) $(DESTDIR)$(JAVA_JNI_DIR)/$(LIB_NAME).so\
+	  $(DESTDIR)$(JAVA_JNI_DIR)/$(CLKMGR_LIB).so\
+	  $(DESTDIR)$(JAVA_JAR_DIR)/$(SWIG_LNAME).jar\
+	  $(DESTDIR)$(JAVA_JAR_DIR)/$(CLKMGR_NAME).jar

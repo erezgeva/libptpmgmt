@@ -112,6 +112,8 @@ verCheckDo=$(shell if [ $1 -eq $4 ];then test $2 -eq $5 && a=$3 b=$6 ||\
 verCheck=$(call verCheckDo,$(firstword $(subst ., ,$1 0 0 0)),$(word 2,\
   $(subst ., ,$1 0 0 0)),$(word 3,$(subst ., ,$1 0 0 0)),$(firstword\
   $(subst ., ,$2 0)),$(word 2,$(subst ., ,$2 0)),$(word 3,$(subst ., ,$2 0)))
+rmdir=for n in $1;do if test -d "$$n";then rmdir -p --ignore-fail-on-non-empty\
+  "$$n";fi;done
 
 # Make support new file function
 ifeq ($(call cmp,$(MAKE_VERSION),4.2),)
@@ -270,9 +272,11 @@ UTEST_HMAC:=$(addprefix utest_,ssl gcrypt gnutls nettle no_hmac dyn_hmac)
 CLKMGR_UTESTS:=$(addprefix utest_clkmgr_,client client_state common message\
   proxy api)
 INS_TGT:=install_main $(addprefix install_,$(TGT_LNG)) install_clkmgr
-PHONY_TGT:=all clean distclean format install deb deb_arc deb_clean dist\
-  doxygen checkall help srcpkg rpm pkg gentoo utest check TAGS config\
-  $(UTEST_TGT) $(INS_TGT) utest_lua_a uctest $(UTEST_HMAC) $(CLKMGR_UTESTS)\
+UNINS_TGT:=uninstall_main $(addprefix uninstall_,$(TGT_LNG)) uninstall_clkmgr
+PHONY_TGT:=all clean distclean format install uninstall deb deb_arc deb_clean\
+  dist doxygen checkall help srcpkg rpm pkg gentoo utest check TAGS config\
+  $(UTEST_TGT) $(INS_TGT) $(UNINS_TGT) utest_lua_a uctest\
+  $(UTEST_HMAC) $(CLKMGR_UTESTS)\
   $(addprefix utest_js_,jsc v8 napi) install_js_napi\
   $(addprefix utest_lua_,$(LUA_VERS))
 .PHONY: $(PHONY_TGT)
@@ -783,6 +787,28 @@ ifdef DOXYGEN_MINVER
 	$(SED) -i 's$(REDIR2)' $(DOCDIR)/index.html
 endif
 endif # MARKDOWN
+
+uninstall: $(UNINS_TGT)
+	$Q$(call rmdir,$(SYSTEMDDIR) $(DESTDIR)$(GOROOT)/src\
+	$(DESTDIR)$(JAVA_JNI_DIR) $(DESTDIR)$(JAVA_JAR_DIR)\
+	$(DESTDIR)$(NODENAPI_SYS_MODULES) $(DESTDIR)$(PERL5_SITE)/auto\
+	$(DESTDIR)$(PHP_SITE) $(DESTDIR)$(PY3_SITE) $(DESTDIR)$(RUBY_SITE)\
+	$(DESTDIR)$(TCL_SITE) $(wildcard $(DLIBDIR)/lua/5.*) $(INCDIR)\
+	$(MANDIR) $(DESTDIR)$(mandir)/man5 $(DESTDIR)$(datarootdir)/doc\
+	$(DESTDIR)$(sysconfdir)/clkmgr $(DESTDIR)$(sysconfdir)/init.d\
+	$(DESTDIR)$(sbindir) $(INIT_DIR) $(DESTDIR)$(PKG_CONFIG_DIR)\
+	$(DLIBDIR))
+ifneq ($(USE_RUNIT),)
+	$(call rmdir,$(DESTDIR)$(USE_RUNIT)/clkmgr-proxy/run)
+endif
+uninstall_main:
+	$Q$(RM) -R $(DLIBDIR)/$(LIB_NAME)*.so* $(DLIBDIR)/$(LIB_NAME)*.a\
+	  $(DESTDIR)$(sbindir)/pmc$(TOOLS_EXT) $(DEVDOCDIR) $(DOCDIR)\
+	  $(DESTDIR)$(sbindir)/phc_ctl$(TOOLS_EXT) $(INCDIR)/$(SWIG_LNAME)\
+	  $(MANDIR)/pmc$(TOOLS_EXT).8 $(MANDIR)/phc_ctl$(TOOLS_EXT).8
+ifdef PKG_CONFIG_DIR
+	$(RM) $(PKGCFGDIR)/*$(SWIG_LNAME)*.pc
+endif
 
 ifdef USE_DEPS
 ifeq ($(filter distclean clean,$(MAKECMDGOALS)),)

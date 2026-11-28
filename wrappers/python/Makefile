@@ -25,9 +25,9 @@ $(PY_BASE_3).o: $(PY_BASE).cpp $(HEADERS)
 $(PY_SO_3): $(PY_BASE_3).o $(LIB_NAME_SO)
 	$(SWIG_LD)
 SWIG_ALL+=$(PY_SO_3)
-ifndef SKIP_CLKMGR
 PY_CLKMGR:=$(PY_D)/$(CLKMGR_NAME)
 PY_CLKMGRLIB_NAME:=_$(CLKMGR_NAME)
+ifndef SKIP_CLKMGR
 PY_CLKMGR_3:=$(PY_D)/3/$(CLKMGR_NAME)
 PY_CLKMGR_SO_3:=$(PY_D)/3/$(PY_CLKMGRLIB_NAME).so
 $(PY_CLKMGR_SO_3)_LDLIBS:=$(PY3_LIB_FLAGS)
@@ -71,3 +71,9 @@ compile_py3:
 	$Q$(PY3_BIN) -m compileall -q -f -d "$(PY3_SITE)" "$(DESTDIR)$(PY3_SITE)"
 	$(PY3_BIN) -OO -m compileall -q -f -d "$(PY3_SITE)" "$(DESTDIR)$(PY3_SITE)"
 	$(PY3_BIN) -O -m compileall -q -f -d "$(PY3_SITE)" "$(DESTDIR)$(PY3_SITE)"
+
+uninstall_python3:
+	$Q$(RM) $(DESTDIR)$(PY3_SITE)/$(PY_LIB_NAME)$(PY3_EXT)\
+	  $(DESTDIR)$(PY3_SITE)/$(PY_CLKMGRLIB_NAME)$(PY3_EXT)\
+	  $(DESTDIR)$(PY3_SITE)/$(SWIG_LNAME).py\
+	  $(DESTDIR)$(PY3_SITE)/$(CLKMGR_NAME).py

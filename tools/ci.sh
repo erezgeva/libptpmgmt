@@ -174,7 +174,7 @@ main()
  fi
  ### Configure ###
  echo " * Configure"
- autoreconf -i
+ autoreconf -i && autoheader
  # Were is Gentoo defualt configure setting?
  # This is after the build flags, we use 64 bits container.
  local -r gentoo_cfg='--prefix=/usr --sysconfdir=/etc --localstatedir=/var/lib
@@ -193,11 +193,17 @@ main()
  equit "Unit test fails"
  echo " * Build"
  e_mk -j$jobs $mk_noc
- equit "Build fails"
+ equit "build fails"
+ e_mk -j$jobs install DESTDIR=tmp_inst
+ equit "install fails"
+ e_mk -j$jobs uninstall DESTDIR=tmp_inst
+ equit "uninstall fails"
+ if [[ -d tmp_inst ]]; then
+   mquit "uninstall is incomplete"
+ fi
  test_clean clean
  ### Configure clang ###
  echo " * Configure with clang"
- autoreconf -i
  # Use clang
  if $not_gentoo; then
    ecmd make config $mk_noc CC=clang CXX=clang++

@@ -46,3 +46,7 @@ install_ruby:
 ifndef SKIP_CLKMGR
 	$(INSTALL_LIB) -D $(RUBY_CLKMGR_SO) -t $(DESTDIR)$(RUBY_SITE)
 endif # SKIP_CLKMGR
+
+uninstall_ruby:
+	$Q$(RM) $(DESTDIR)$(RUBY_SITE)/$(SWIG_LNAME).so\
+	  $(DESTDIR)$(RUBY_SITE)/$(CLKMGR_NAME).so

@@ -100,3 +100,9 @@ endif # SKIP_CLKMGR
 ifdef LUA_VER
 	$(INSTALL_LIB) -D $(LUA_D)/*.so -t $(DLIBDIR)/lua/$(LUA_VER)
 endif # LUA_VER
+
+uninstall_lua:
+	$Q$(RM) $(DLIBDIR)/liblua5.*-$(SWIG_LIB_NAME)*\
+	  $(DLIBDIR)/lua/5.*/$(SWIG_LIB_NAME)\
+	  $(DLIBDIR)/liblua5.*-$(CLKMGR_NAME)*.so*\
+	  $(DLIBDIR)/lua/5.*/$(CLKMGR_NAME).so

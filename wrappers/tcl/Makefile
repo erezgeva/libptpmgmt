@@ -59,3 +59,6 @@ ifndef SKIP_CLKMGR
 	  '$(SPDXLI)' '$(SPDXBSD3)' '$(SPDXCY_INTEL)' >\
 	  $(TCLDIR_CLKMGR)/pkgIndex.tcl
 endif
+
+uninstall_tcl:
+	$Q$(RM) -R $(TCLDIR) $(TCLDIR_CLKMGR)

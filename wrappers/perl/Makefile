@@ -56,12 +56,20 @@ utest_perl5: $(LIB_NAME_SO) $(PERL_SO) $(PERL_UTEST_SO)
 endif
 
 install_perl5:
-	$(Q)$(INSTALL_FOLDER) $(DESTDIR)$(PERL5_SITE)
-	cp -a $(PERL_D)/auto $(DESTDIR)$(PERL5_SITE)
-	$(INSTALL_LIB) $(PERL_D)/*.pm $(DESTDIR)$(PERL5_SITE)
+	$(Q)$(INSTALL_FOLDER) $(DESTDIR)$(PERL5_SITE)/auto
+	cp -a $(PERL_D)/auto/$(SWIG_NAME) $(DESTDIR)$(PERL5_SITE)/auto
+	$(INSTALL_LIB) $(PERL_D)/$(SWIG_NAME).pm $(DESTDIR)$(PERL5_SITE)
 	$(SED) -i "1 i$(hash) $(SPDXLI) $(SPDXLGPL)\n$(hash) $(SPDXCY)\n"\
 	  $(DESTDIR)$(PERL5_SITE)/$(SWIG_NAME).pm
 ifndef SKIP_CLKMGR
+	cp -a $(PERL_D)/auto/$(PERL_CLKMGR_NAME) $(DESTDIR)$(PERL5_SITE)/auto
+	$(INSTALL_LIB) $(PERL_D)/$(PERL_CLKMGR_NAME).pm $(DESTDIR)$(PERL5_SITE)
 	$(SED) -i "1 i$(hash) $(SPDXLI) $(SPDXBSD3)\n$(hash) $(SPDXCY_INTEL)\n"\
 	  $(DESTDIR)$(PERL5_SITE)/$(PERL_CLKMGR_NAME).pm
 endif
+
+uninstall_perl5:
+	$Q$(RM) -R $(DESTDIR)$(PERL5_SITE)/$(SWIG_NAME).pm\
+	  $(DESTDIR)$(PERL5_SITE)/$(PERL_CLKMGR_NAME).pm\
+	  $(DESTDIR)$(PERL5_SITE)/auto/$(SWIG_NAME)\
+	  $(DESTDIR)$(PERL5_SITE)/auto/$(PERL_CLKMGR_NAME)
