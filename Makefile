@@ -273,8 +273,9 @@ CLKMGR_UTESTS:=$(addprefix utest_clkmgr_,client client_state common message\
   proxy api)
 INS_TGT:=install_main $(addprefix install_,$(TGT_LNG)) install_clkmgr
 UNINS_TGT:=uninstall_main $(addprefix uninstall_,$(TGT_LNG)) uninstall_clkmgr
-PHONY_TGT:=all clean distclean format install uninstall deb deb_arc deb_clean\
-  dist doxygen checkall help srcpkg rpm pkg gentoo utest check TAGS config\
+CLEAN_TGT:=clean distclean deb_clean help
+PHONY_TGT:=all $(CLEAN_TGT) format install uninstall deb deb_arc\
+  dist doxygen checkall srcpkg rpm pkg gentoo utest check TAGS config\
   $(UTEST_TGT) $(INS_TGT) $(UNINS_TGT) utest_lua_a uctest\
   $(UTEST_HMAC) $(CLKMGR_UTESTS)\
   $(addprefix utest_js_,jsc v8 napi) install_js_napi\
@@ -811,7 +812,7 @@ ifdef PKG_CONFIG_DIR
 endif
 
 ifdef USE_DEPS
-ifeq ($(filter distclean clean,$(MAKECMDGOALS)),)
+ifeq ($(filter $(CLEAN_TGT),$(MAKECMDGOALS)),)
 include $(D_FILES)
 endif
 endif
@@ -881,7 +882,7 @@ endif # which ebuild
 
 ####### Generic rules #######
 
-ifeq ($(filter distclean,$(MAKECMDGOALS)),)
+ifeq ($(filter $(CLEAN_TGT),$(MAKECMDGOALS)),)
 ifneq ($(wildcard configure),)
 $(SRC)/config.h.in: configure.ac
 	$(Q)autoheader
@@ -924,9 +925,6 @@ config: $(CONF_FILES)
 	  --sysconfdir=/etc $(MORE_CONFIG)
 endif # wildcard pacman/PKGBUILD.proto
 endif # HAVE_CONFIG_GAOL
-endif # filter distclean,MAKECMDGOALS
-
-ifeq ($(filter help distclean clean,$(MAKECMDGOALS)),)
 ifneq ($(wildcard config.status),)
 config.status: $(CONF_FILES)
 	$(Q)./config.status --recheck
