@@ -112,7 +112,8 @@ endif # JSV8EN - Google V8 JavaScript engine
 ifdef JSNAPIEN # Node.js N-API
 JS_TGTS+=napi
 CXXFLAGS_NAPI+=-I$(JS_NODE_DIR)
-# TODO 'Init(Napi::Env' fixed by SWIG ?.? in Lib/javascript/napi/javascriptinit.swg
+# TODO 'Init(Napi::Env)'
+#       fixed by SWIG 4.6.0 in Lib/javascript/napi/javascriptinit.swg
 $(JS_D)/napi/$(SWIG_NAME).o: $(JS_D)/napi/$(SWIG_NAME).cpp $(HEADERS)
 	$Q$(SED) -i -e '/Napi::Object Init(Napi::Env/ s/Init/InitNapi/'\
 	  -e '/NODE_API_MODULE/ s/Init)/InitNapi)/' $<
