@@ -11,6 +11,7 @@ FROM fedora
 LABEL org.opencontainers.image.authors="Erez Geva <ErezGeva2@gmail.com>"\
       org.opencontainers.image.description="RPM build for libptpmgmt"
 ARG UID USER
+COPY rpm/pkgs /tmp
 RUN dnf install -y gcc gcc-c++ libtool libtool-ltdl make cmake git pkgconfig\
     sudo automake autoconf yum-utils rpm-build dnf-utils fedora-packager\
     rpmdevtools doxygen graphviz perl php-devel ruby ruby-devel swig astyle\
@@ -25,12 +26,11 @@ RUN dnf install -y gcc gcc-c++ libtool libtool-ltdl make cmake git pkgconfig\
     nodejs-npm && dnf clean all && npm install -g node-addon-api &&\
     sed -i 's/^enable_dl\s*=\s*Off/enable_dl = On/' /etc/php.ini &&\
     useradd $USER -u $UID -m -G users,wheel &&\
-    echo "$USER ALL=(ALL:ALL) NOPASSWD:ALL" >> /etc/sudoers
+    echo "$USER ALL=(ALL:ALL) NOPASSWD:ALL" >> /etc/sudoers &&\
+    dnf install -y /tmp/*.rpm && rm /tmp/*.rpm
 # TODO 'junit5-platform-console' available from Fedora 45
 # TODO 'junit5' on Fedora 44 depends on java-25
 #      So we can not use 'java-latest-openjdk-devel'
-COPY rpm/pkgs /tmp
-RUN dnf install -y /tmp/*.rpm && rm /tmp/*.rpm
 ARG COOKIE
 RUN dnf upgrade -y && dnf clean all
 ARG SRC DST

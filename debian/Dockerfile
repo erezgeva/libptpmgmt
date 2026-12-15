@@ -11,6 +11,7 @@ ARG DIST
 FROM debian:${DIST}
 LABEL org.opencontainers.image.authors="Erez Geva <ErezGeva2@gmail.com>"\
       org.opencontainers.image.description="Debian build for libptpmgmt"
+COPY debian/pkgs /tmp/pkgs
 ARG UID USER DIST ARCH ARCHS DPKGS REPO DEBIAN_FRONTEND=noninteractive
 RUN if [ -f /etc/apt/sources.list.d/debian.sources ];then\
     sed -i "s|http://deb.debian.org/debian|$REPO|"\
@@ -34,18 +35,16 @@ RUN if [ -f /etc/apt/sources.list.d/debian.sources ];then\
     abi-compliance-checker discount chrony cmark-gfm pandoc tcllib\
     libjavascriptcoregtk-4.1-dev node-addon-api nodejs node-gyp npm\
     libnode-dev $DPKGS &&\
-    apt-get upgrade -y --no-install-recommends &&\
     sed -i 's/^enable_dl\s*=\s*Off/enable_dl = On/' /etc/php/*/cli/php.ini &&\
     useradd $USER -u $UID -m -G sudo &&\
     sed -i '/%sudo/ s/ ALL$/ NOPASSWD:ALL/' /etc/sudoers &&\
-    for a in $ARCHS;do list=`dpkg --get-selections | grep "linux-gnu:$a" |\
-    sed "s/\s*install/ /;s/:$a/:$ARCH/" | tr -d $'\r\n'` &&\
-    if [ -n "$list" ];then apt-get install -y --no-install-recommends $list\
-    ;fi;done
-COPY debian/pkgs /tmp/pkgs
-RUN dpkg -i /tmp/pkgs/$DIST/*.deb && rm -R /tmp/pkgs &&\
-    list='' && for a in $ARCH $ARCHS;do list="$list ruby-dev:$a";done &&\
-    apt-get install -y --no-install-recommends $list
+    list='' && for a in $ARCHS;do \
+    b="`dpkg --get-selections | grep "linux-gnu:$a" |\
+    sed "s/\s*install/ /;s/:$a/:$ARCH/" | tr -d $'\r\n'`" &&\
+    list="$list $b ruby-dev:$a";done &&\
+    list="$list ruby-dev:$ARCH" &&\
+    dpkg -i /tmp/pkgs/$DIST/*.deb && rm -R /tmp/pkgs &&\
+    test -z "$list" || apt-get install -y --no-install-recommends $list
 ARG COOKIE
 RUN apt-get update && apt-get upgrade -y --no-install-recommends &&\
     apt-get clean
