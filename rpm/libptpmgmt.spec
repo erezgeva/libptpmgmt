@@ -21,8 +21,7 @@ Release:        2%{?dist}
 URL:            https://%{name}.nwtime.org
 License:        LGPL-3.0-or-later
 BuildRequires:  gcc-c++ pkgconfig which swig
-BuildRequires:  autoconf m4 automake libtool chrpath
-# You may use 'patchelf' as alternative of `chrpath`
+BuildRequires:  autoconf m4 automake libtool ( chrpath or patchelf )
 BuildRequires:  discount cmark
 BuildRequires:  doxygen graphviz texlive-epstopdf pandoc
 BuildRequires:  openssl-devel libgcrypt-devel gnutls-devel nettle-devel
@@ -32,10 +31,9 @@ BuildRequires:  lua lua-devel
 BuildRequires:  ruby ruby-devel
 BuildRequires:  php php-devel
 BuildRequires:  tcl tcl-devel
-BuildRequires:  java-25-openjdk java-25-openjdk-devel
-# We use java-25 becuase of 'junit5'
-# You may use 'java-latest-openjdk java-latest-openjdk-devel'
-BuildRequires:  nodejs-devel
+BuildRequires:  ( java-25-openjdk or java-latest-openjdk )
+BuildRequires:  ( java-25-openjdk-devel or java-latest-openjdk-devel )
+BuildRequires:  ( nodejs-devel or nodejs24-devel )
 BuildRequires:  librtpi1 librtpi-devel
 BuildRequires:  golang
 BuildRequires:  systemd
