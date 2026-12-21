@@ -31,6 +31,7 @@ AC_PROG_GREP
 AC_PROG_EGREP
 AC_PROG_FGREP
 AC_PROG_SED
+AC_ARG_VAR([AR], [Build static libraries archive tool])
 AC_PROG_AR
 # runs the C preprocessor
 AC_PROG_CPP
@@ -146,6 +147,7 @@ AS_IF([PTPM_GREP_TEST([CC], [" -std="])],
       [PTPM_VAR_SED_COPY([CC], [CC], ['s% -std=.*%%'])])
 AS_IF([PTPM_GREP_TEST([CXX], [" -std="])],
       [PTPM_VAR_SED_COPY([CXX], [CXX], ['s% -std=.*%%'])])
+AC_ARG_VAR([INSTALL], [The install tool])
 AC_PROG_INSTALL
 AC_PROG_MKDIR_P
 AC_PROG_LN_S
@@ -226,6 +228,8 @@ AC_CHECK_TOOLS([M4], [m4 autom4te])
 AC_CHECK_TOOLS([CTAGS], [ctags ctags-exuberant])
 AC_CHECK_TOOL([READLINK], [readlink])
 AC_CHECK_TOOL([LDD], [ldd])
+AC_ARG_VAR([PKG_CONFIG],
+           [Tool to fetch system dependency for configuring for building])
 AC_CHECK_TOOL([PKG_CONFIG], [pkg-config])
 PTPM_VAR_SET_IF([PKG_CONFIG],
     [PTPM_FOR([d],
