@@ -62,20 +62,19 @@ install_libchrony_ubuntu()
  local -r dir_chrony=/tmp/libchrony
  git clone https://github.com/mlichvar/libchrony $dir_chrony
  cd $dir_chrony
+ make
  sudo make install prefix=$prefix libdir="$libdir"
  cd "$base_dir"
- sudo rm -R $dir_chrony
+ rm -R $dir_chrony
 }
 install_librtpi_ubuntu()
 {
- # GitHub uses: Ubuntu noble 24.04 LTS
  # Packages: https://packages.ubuntu.com/
  local -r url=http://de.archive.ubuntu.com/ubuntu/pool/universe/libr/librtpi
- local -r aver=_1.0.0-3_amd64.deb
- # 'librtpi' is add in oracular 24.10
+ local -r aver=_1.0.0-3build1_amd64.deb
  local -r dir_rtpi=/tmp/librtpi
  mkdir -p $dir_rtpi
- cd $dir_chron
+ cd $dir_rtpi
  wget -c $url/librtpi1$aver
  wget -c $url/librtpi-dev$aver
  sudo dpkg -i *.deb
