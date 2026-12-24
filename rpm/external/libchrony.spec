@@ -7,17 +7,18 @@
 # RPM specification file for libchrony
 ###############################################################################
 Name:           libchrony
-Version:        0.1.0
+Version:        0.2.0
 Release:        1%{?dist}
 URL:            https:://gitlab.com/%{bname}/%{name}
 BuildRequires:  autoconf m4 automake libtool
-Source0:        https://gitlab.com/%%{bname}/%%{name}/-/archive/main/%%{name}-main.tar.bz2
+Source0:        https://gitlab.com/%%{bname}/%%{name}/-/archive/%%{ver}/%%{name}-%%{ver}.tar.bz2
 License:        LGPL-2.1-or-later
 Summary:        A C library for monitoring chronyd
 %description
 communicates with chronyd directly over Unix domain or UDP socket.
 
 %define bname   chrony
+%define ver     0.2
 
 Provides:       %{name}-static = %{version}-%{release}
 
@@ -47,5 +48,8 @@ communicates with chronyd directly over Unix domain or UDP socket.
 
 %changelog
 
-* Mon Dec 23 2024 ErezGeva2@gmail.com 0.1.0-1
+* Wed Sep 10 2025 MLichvar@redhat.com 0.2.0-1
+- Hide client socket to mitigate unsafe permissions change
+
+* Tue Feb 25 2025 MLichvar@redhat.com 0.1.0-1
 - First version.

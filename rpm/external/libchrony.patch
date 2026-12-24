@@ -1,5 +1,5 @@
 diff --git a/Makefile b/Makefile
-index d52c829..6bca153 100644
+index a6549fb..21b5d2e 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -1,21 +1,21 @@
@@ -15,14 +15,14 @@ index d52c829..6bca153 100644
 +LIBTOOL ?= libtool
  
  name = libchrony
- version = 0.1
+ version = 0.2
+-lib_version = 0:1:0
++lib_version ?= 0:1:0
  
 -libs = -lm
 +libs ?= -lm
  
  lib = $(name).la
--lib_version = 0:0:0
-+lib_version ?= 0:0:0
  
 -prefix = /usr/local
 -libdir = $(prefix)/lib
