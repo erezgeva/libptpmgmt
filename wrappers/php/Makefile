@@ -31,15 +31,16 @@ endif # SKIP_CLKMGR
 ifdef PHP_UNIT
 PHP_UTEST:=$(PHP_D)/utest_help
 PHP_UTEST_SO:=$(PHP_UTEST).so
+PHP_UTEST_OPT:=--cache-directory /tmp/phpunit-cache
 $(PHP_UTEST).o: $(PHP_UTEST).cpp
 	$Q$(call LLC,$(CXXFLAGS_PHP) -Iutest $(PHP_INC_FLAGS))
 $(PHP_UTEST_SO): $(PHP_UTEST).o $(LIBUTEST) $(LIB_NAME_SO)
 	$(SWIG_LD)
 utest_php: $(LIB_NAME_SO) $(PHP_LNAME_SO) $(PHP_UTEST_SO) $(PHP_D)/php.ini
 	$(call Q_UTEST,PHP)LD_PRELOAD=$(ASAN_PRE)./$< PHPRC=$(PHP_D) $(PHP_UNIT)\
-	  $(PHP_D)/utest.php $(PHP_NO_COL) $(PHP_FILTERS)
+	  $(PHP_D)/utest.php $(PHP_NO_COL) $(PHP_FILTERS) $(PHP_UTEST_OPT)
 	LD_PRELOAD=$(ASAN_PRE)./$< PHPRC=$(PHP_D) $(PHP_UNIT)\
-	  $(PHP_D)/utestSig.php $(PHP_NO_COL) $(PHP_FILTERS)
+	  $(PHP_D)/utestSig.php $(PHP_NO_COL) $(PHP_FILTERS) $(PHP_UTEST_OPT)
 endif # PHP_UNIT
 
 install_php:

@@ -18,4 +18,7 @@ ext()
 {
 docker run -it -w /home/builder/libptpmgmt -u builder\
   -v $(realpath .):/home/builder/archlinux pacmanbuild
+
+podman run -it -w /home/builder/libptpmgmt -u builder\
+  -v $(realpath .):/home/builder/archlinux pacmanbuild
 }

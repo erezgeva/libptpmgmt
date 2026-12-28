@@ -140,7 +140,7 @@ jobs:
       run: timeout 50 libptpmgmt/clkmgr/tool/sim.sh 0
 
     - name: test with linuxptp without the development package
-      if: ${{ matrix.names != 'portage' }}
+      if: matrix.names != 'portage'
       run: libptpmgmt/tools/ci_pkgs_no_dev.sh
 
     - name: test clock manager with clknetsim without the development package
@@ -149,7 +149,7 @@ jobs:
   abi:
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/erezgeva/deb.trixie:latest
+      image: ghcr.io/erezgeva/deb.forky:latest
 
     steps:
 

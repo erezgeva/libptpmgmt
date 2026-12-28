@@ -58,7 +58,7 @@ main()
  local out
  local -i last_ret
  if [[ $(id -u) -ne 0 ]]; then
-   ecmd sudo id
+   ecmd sudo -n id
    if [[ $last_ret -ne 0 ]]; then
      echo "Script need to run pmc tool with sudo"
      echo "But sudo is not available!!"

@@ -4,7 +4,7 @@
 # @author Erez Geva <ErezGeva2@@gmail.com>
 # @copyright © 2023 Erez Geva
 #
-# GitHub build gentoo container images in 2 stages and upload them
+# GitHub build gentoo container images in stages and upload them
 ###############################################################################
 
 name: gentoo build container images
@@ -19,42 +19,57 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
+  TOOL: podman
 
 # Allow only one concurrent deployment
 concurrency:
   group: "libptpmgmt-gentoo"
 
 jobs:
-  gentoo:
+  gentoo1:
+    name: gentoo 1
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        step: [1, 2, 3]
-      fail-fast: true
     env:
-      STEP: ${{ matrix.step }}
-    steps:
+      STEP: 1
+    steps: &build_steps
 
     - name: checkout repository
       uses: actions/checkout@v7
       with:
         persist-credentials: false
 
-    - name: log in to the container registry
-      if: ${{ github.actor == github.repository_owner }}
+    - name: log in to the container registry using docker
+      if: github.actor == github.repository_owner && env.TOOL == 'docker'
       uses: docker/login-action@v4
       with:
         registry: ${{ env.REGISTRY }}
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
 
-#     run: echo "${{ secrets.GITHUB_TOKEN }}" | podman login "${{ env.REGISTRY }}" -u "${{ github.actor }}" --password-stdin
+    - name: log in to the container registry using podman
+      if: github.actor == github.repository_owner && env.TOOL == 'podman'
+      uses: redhat-actions/podman-login@v1
+      with:
+        registry: ${{ env.REGISTRY }}
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
 
     - name: build and push
-      if: ${{ github.actor == github.repository_owner }}
-      run: |
-        if test $STEP -eq 1; then
-          gentoo/make_container.sh -b1 -tg
-        else
-          gentoo/make_container.sh -b$STEP -tg -fg
-        fi
+      if: github.actor == github.repository_owner
+      run: gentoo/make_container.sh -n -b$STEP -tg -fg -c $TOOL
+
+  gentoo2:
+    name: gentoo 2
+    needs: gentoo1
+    runs-on: ubuntu-latest
+    env:
+      STEP: 2
+    steps: *build_steps
+
+  gentoo3:
+    name: gentoo 3
+    needs: gentoo2
+    runs-on: ubuntu-latest
+    env:
+      STEP: 3
+    steps: *build_steps

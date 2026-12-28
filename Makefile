@@ -556,7 +556,7 @@ SWIG_ALL:=
 # a label defined but not used
 CXXFLAGS_PHP+=-Wno-unused-label
 # variable defined but not used
-CXXFLAGS_PHP+=-Wno-unused-variable
+CXXFLAGS_PHP+=-Wno-unused-variable -Wno-unused-but-set-variable
 # function defined but not used
 CXXFLAGS_PHP+=-Wno-unused-function
 CXXFLAGS_GO+=-Wno-unused-function

@@ -32,6 +32,7 @@ main()
 {
   local -r base_dir="$(dirname "$(realpath "$0")")"
   source "$base_dir/../tools/make_container.sh"
+  local a n m p dist ename
   local -r repo=http://ftp.de.debian.org/debian
   local -r names='trixie forky'
   local -r arch=$(dpkg --print-architecture) # amd64
@@ -52,18 +53,18 @@ main()
   dpkgs_forky+=' libboxfort-dev libffi-dev libgit2-dev libnanomsg-dev'
   #############################################################################
   for n in 1-0 {2..4};do dpkgs_arch+=" liblua5.$n-dev";done
-  local no_cache use_srv srv_ns args dock_file use_b use_f
+  #############################################################################
+  local no_cache use_srv srv_ns args dock_file use_b use_f container_tool
+  local container_resources
   tool_container_get_opts "$@"
+  [[ -z "$use_b" ]] || ename=".$use_b"
   if [[ -z "$use_srv" ]]; then
-    for n in $names; do clean_cont $bname$n; done
     local -r bname=deb.
-    local -r ename=
+    for dist in $names; do clean_cont $bname$dist$ename; done
   else
     local -r bname=$srv_ns/deb.
-    local -r ename=:latest
+    ename+=:latest
   fi
-  [[ -z "$use_b" ]] || ename+=".$use_b"
-  local a n m p
   # Packages per architecture
   for n in $dpkgs_arch; do
     # Main architecture
@@ -79,17 +80,22 @@ main()
   local dpkgs all_args="$args"
   make_args repo arch
   all_args+="$args"
+  if [[ -n "$use_f" ]] && grep -q '^FROM[^/]*$' "$dock_file" ; then
+    sed -i "s%^FROM %FROM $use_f%" "$dock_file"
+    local -r did_use_f=1
+  fi
   for dist in $names; do
     make_args dist
     set_dist_args $dist
-    cmd docker build $MY_DOCKER_BUILD_RESOURCES $no_cache -f "$dock_file"\
+    cmd $container_tool build $container_resources $no_cache -f "$dock_file"\
         $all_args $args\
         --build-arg ARCHS="$archs"\
         --build-arg DPKGS="$dpkgs" -t $bname$dist$ename .
     if [[ -n "$use_srv" ]]; then
-      cmd docker push $bname$dist$ename
+      cmd $container_tool push $bname$dist$ename
     fi
   done
+  [[ -z "$did_use_f" ]] || sed -i "s%^FROM $use_f%FROM %" "$dock_file"
   clean_unused_images
 }
 main "$@"
@@ -98,5 +104,10 @@ ext()
 docker run -it -w /home/builder/libptpmgmt -u builder\
   -v $(realpath .):/home/builder/debian deb.trixie
 docker run -it -w /home/builder/libptpmgmt -u builder\
+  -v $(realpath .):/home/builder/debian deb.forky
+
+podman run -it -w /home/builder/libptpmgmt -u builder\
+  -v $(realpath .):/home/builder/debian deb.trixie
+podman run -it -w /home/builder/libptpmgmt -u builder\
   -v $(realpath .):/home/builder/debian deb.forky
 }

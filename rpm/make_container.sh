@@ -34,4 +34,7 @@ dnf search php
 
 docker run -it -w /home/builder/libptpmgmt -u builder\
   -v $(realpath .):/home/builder/rpm rpmbuild
+
+podman run -it -w /home/builder/libptpmgmt -u builder\
+  -v $(realpath .):/home/builder/rpm rpmbuild
 }

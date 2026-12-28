@@ -22,6 +22,12 @@ docker run -it -w /home/builder/libptpmgmt -u builder\
 docker pull ghcr.io/erezgeva/portage.3
 docker tag ghcr.io/erezgeva/portage.3 portage.3
 
+podman run -it -w /home/builder/libptpmgmt -u builder\
+  -v $(realpath .):/home/builder/gentoo portage
+
+podman pull ghcr.io/erezgeva/portage.3
+podman tag ghcr.io/erezgeva/portage.3 portage.3
+
 # See https://wiki.gentoo.org/wiki/Gentoo_Cheat_Sheet
 emerge world -ep
 qlist -Iv

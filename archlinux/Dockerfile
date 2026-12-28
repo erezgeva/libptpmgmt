@@ -12,7 +12,8 @@ FROM docker.io/library/archlinux
 LABEL org.opencontainers.image.authors="Erez Geva <ErezGeva2@gmail.com>"\
       org.opencontainers.image.description="Arch Linux build for libptpmgmt"
 ARG UID USER
-RUN pacman-key --init && pacman-key --populate &&\
+RUN --mount=type=cache,id=archlinux-pacman,target=/var/cache/pacman/pkg,sharing=locked \
+    pacman-key --init && pacman-key --populate &&\
     pacman -Syu --noconfirm --needed archlinux-keyring &&\
     pacman -Syu --noconfirm --needed bash rustup gcc fakeroot pkgconf libtool\
     autoconf which make git sudo doxygen graphviz perl ruby swig python3\
@@ -29,6 +30,7 @@ RUN pacman-key --init && pacman-key --populate &&\
     cd /t0 && git clone https://github.com/mlichvar/libchrony &&\
     cd libchrony && make install prefix=/usr && cd && rm -Rf /t0
 ARG COOKIE
-RUN pacman -Syu --noconfirm --needed && pacman -Scc
+RUN --mount=type=cache,id=archlinux-pacman,target=/var/cache/pacman/pkg,sharing=locked \
+    pacman -Syu --noconfirm --needed && pacman -Scc
 ARG SRC DST
 COPY --chown=builder $SRC $DST

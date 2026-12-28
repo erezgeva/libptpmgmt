@@ -13,7 +13,9 @@ LABEL org.opencontainers.image.authors="Erez Geva <ErezGeva2@gmail.com>"\
       org.opencontainers.image.description="Debian build for libptpmgmt"
 COPY debian/pkgs /tmp/pkgs
 ARG UID USER DIST ARCH ARCHS DPKGS REPO DEBIAN_FRONTEND=noninteractive
-RUN if [ -f /etc/apt/sources.list.d/debian.sources ];then\
+RUN --mount=type=cache,id=debian-apt,target=/var/cache/apt,sharing=locked \
+    rm -f /etc/apt/apt.conf.d/docker-clean &&\
+    if [ -f /etc/apt/sources.list.d/debian.sources ];then\
     sed -i "s|http://deb.debian.org/debian|$REPO|"\
     /etc/apt/sources.list.d/debian.sources;fi &&\
     if [ -f /etc/apt/sources.list ];then\
@@ -46,7 +48,7 @@ RUN if [ -f /etc/apt/sources.list.d/debian.sources ];then\
     dpkg -i /tmp/pkgs/$DIST/*.deb && rm -R /tmp/pkgs &&\
     test -z "$list" || apt-get install -y --no-install-recommends $list
 ARG COOKIE
-RUN apt-get update && apt-get upgrade -y --no-install-recommends &&\
-    apt-get clean
+RUN --mount=type=cache,id=debian-apt,target=/var/cache/apt,sharing=locked \
+    apt-get update && apt-get upgrade -y --no-install-recommends
 ARG SRC DST
 COPY --chown=builder $SRC $DST

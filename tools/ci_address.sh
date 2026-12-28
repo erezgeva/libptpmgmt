@@ -36,7 +36,7 @@
 ###############################################################################
 emk()
 {
- make $@ > /dev/null
+ make "$@" > /dev/null
 }
 s_mv()
 {
@@ -47,13 +47,13 @@ s_mv()
 apt_install()
 {
  export DEBIAN_FRONTEND=noninteractive
- sudo apt-get update
- sudo apt-get install -y --no-install-recommends $@
+ sudo -n apt-get update
+ sudo -n apt-get install -y --no-install-recommends $@
 }
 config_ubuntu()
 {
  autoreconf -i
- ./configure $@
+ ./configure "$@"
  config_report
 }
 install_libchrony_ubuntu()
@@ -65,7 +65,7 @@ install_libchrony_ubuntu()
  git clone https://github.com/mlichvar/libchrony $dir_chrony
  cd $dir_chrony
  make
- sudo make install prefix=$prefix libdir="$libdir"
+ sudo -n make install prefix=$prefix libdir="$libdir"
  cd "$base_dir"
  rm -R $dir_chrony
 }
@@ -79,7 +79,7 @@ install_librtpi_ubuntu()
  cd $dir_rtpi
  wget -c $url/librtpi1$aver
  wget -c $url/librtpi-dev$aver
- sudo dpkg -i *.deb
+ sudo -n dpkg -i *.deb
  cd "$base_dir"
  rm -R $dir_rtpi
 }
@@ -144,7 +144,7 @@ project=$def_project
 EOF
   fi
 }
-container_dlog()
+container_log()
 {
  echo "$3" | $1 login $server -u "$2" --password-stdin
 }
@@ -155,7 +155,7 @@ container_server_prm()
    local server namespace project
    . "$3"
    local -r a="$(cat "$2")"
-   container_dlog "$1" "${a/:*/}" "${a/*:/}"
+   container_log "$1" "${a/:*/}" "${a/*:/}"
  else
    echo "No token to login"
  fi
@@ -191,17 +191,17 @@ ci_build()
  case $dist in
    debian)
      make deb
-     sudo dpkg -i ../*.deb
+     sudo -n dpkg -i ../*.deb
      make config
      ;;
    fedora|redhat)
      make rpm
-     sudo rpm -i rpm/RPMS/*/*.rpm
+     sudo -n rpm -i --nosignature rpm/RPMS/*/*.rpm
      make config
      ;;
    arch)
      make pkg
-     sudo pacman -U --noconfirm archlinux/*pkg.tar.zst
+     sudo -n pacman -U --noconfirm archlinux/*pkg.tar.zst
      make config
      ;;
    gentoo)
@@ -228,13 +228,13 @@ ci_pkgs_no_dev()
  case $dist in
    debian)
      export DEBIAN_FRONTEND=noninteractive
-     sudo apt-get remove -y --no-install-recommends libptpmgmt-dev
+     sudo -n apt-get remove -y --no-install-recommends libptpmgmt-dev
      ;;
    fedora|redhat)
-     sudo dnf remove -y libptpmgmt-devel
+     sudo -n dnf remove -y libptpmgmt-devel
      ;;
    arch)
-     sudo pacman -R --noconfirm libptpmgmt-dev
+     sudo -n pacman -R --noconfirm libptpmgmt-dev
      ;;
    gentoo)
      # Gentoo do not use packages :-)
@@ -254,6 +254,9 @@ ci_abi()
    echo "== Tag $version is missing we can not do the test! =="
    return
  fi
+ apt_install exuberant-ctags
+ # Select the exuberant for ctags for abi-dumper
+ sudo -n update-alternatives --set ctags /usr/bin/ctags-exuberant
  echo "== Build current version =="
  emk config
  emk libptpmgmt.la libclkmgr.la
@@ -275,7 +278,9 @@ ci_abi()
  echo "== Build last tag $version =="
  git checkout $version
  emk config
- emk libptpmgmt.la libclkmgr.la
+ # TODO version 2.0 miss 'climits'
+#emk libptpmgmt.la libclkmgr.la
+ emk libptpmgmt.la libclkmgr.la "CXXFLAGS=$CXXFLAGS -include climits"
  git checkout "$cur_hash"
  echo "== Dump last tag version =="
  abi-dumper .libs/libptpmgmt.so -o old.dump -lver 0 -public-headers $hdr_lst
@@ -318,7 +323,7 @@ ci_abi_err()
 # CI cross compilation
 ci_cross()
 {
- sudo debian/inst_arc.sh arm64
+ sudo -n debian/inst_arc.sh arm64
  make deb_arc arm64
  config_report
 }
