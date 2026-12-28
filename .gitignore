@@ -47,7 +47,7 @@
 /wrappers/perl/*.pm
 /wrappers/tcl/pkgIndex.tcl
 /wrappers/php/php.ini
-# Docker
+# containers
 /tools/git*_params
 # Doxygen
 /tools/doxygen.cfg

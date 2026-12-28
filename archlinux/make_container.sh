@@ -5,13 +5,13 @@
 # @author Erez Geva <ErezGeva2@@gmail.com>
 # @copyright © 2021 Erez Geva
 #
-# script to create Docker container for building and create Arch Linux packages
+# script to create container for building and create Arch Linux packages
 ###############################################################################
 main()
 {
   local -r base_dir="$(dirname "$(realpath "$0")")"
-  source "$base_dir/../tools/make_docker.sh"
-  make_docker pacmanbuild "$@"
+  source "$base_dir/../tools/make_container.sh"
+  make_container pacmanbuild "$@"
 }
 main "$@"
 ext()

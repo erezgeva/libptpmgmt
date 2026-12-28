@@ -4,8 +4,7 @@
 # @author Erez Geva <ErezGeva2@@gmail.com>
 # @copyright © 2023 Erez Geva
 #
-# Docker file for Gentoo container for building and installing
-# Create from Docker image from base image
+# Docker file for stage 3 of Gentoo container for building and installing
 # https://dev.gentoo.org/~zmedico/portage/doc/man/emerge.1.html
 # --tree, -t            Shows the dependency tree
 # --verbose, -v         Verbose mode

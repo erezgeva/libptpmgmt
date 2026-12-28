@@ -7,7 +7,7 @@
 # Docker file for Fedora container for building and create rpm packages
 # Search packages at: https://packages.fedoraproject.org/
 ###############################################################################
-FROM fedora
+FROM docker.io/library/fedora
 LABEL org.opencontainers.image.authors="Erez Geva <ErezGeva2@gmail.com>"\
       org.opencontainers.image.description="RPM build for libptpmgmt"
 ARG UID USER

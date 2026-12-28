@@ -8,7 +8,7 @@
 # Search packages at: https://packages.debian.org
 ###############################################################################
 ARG DIST
-FROM debian:${DIST}
+FROM docker.io/library/debian:${DIST}
 LABEL org.opencontainers.image.authors="Erez Geva <ErezGeva2@gmail.com>"\
       org.opencontainers.image.description="Debian build for libptpmgmt"
 COPY debian/pkgs /tmp/pkgs

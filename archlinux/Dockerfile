@@ -8,7 +8,7 @@
 # Search packages at: https://archlinux.org/packages/
 # pacman: https://wiki.archlinux.org/title/pacman
 ###############################################################################
-FROM archlinux
+FROM docker.io/library/archlinux
 LABEL org.opencontainers.image.authors="Erez Geva <ErezGeva2@gmail.com>"\
       org.opencontainers.image.description="Arch Linux build for libptpmgmt"
 ARG UID USER

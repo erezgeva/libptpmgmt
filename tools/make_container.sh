@@ -5,7 +5,7 @@
 # @author Erez Geva <ErezGeva2@@gmail.com>
 # @copyright © 2021 Erez Geva
 #
-# script to create Docker container for building and create packages
+# script to create container for building and create packages
 ###############################################################################
 cmd()
 {
@@ -28,7 +28,7 @@ make_args()
   for arg in "$@"
   do local -n d=$arg;args+=" --build-arg ${arg^^}=$d";done
 }
-tool_docker_get_opts()
+tool_container_get_opts()
 {
   local use_github use_gitlab use_t server namespace project
   local github_srv_ns gitlab_srv_ns
@@ -114,13 +114,13 @@ tool_docker_get_opts()
   make_args user src dst uid cookie
   sed -i "s/^COPY --chown=[^ ]*/COPY --chown=$user/" "$dock_file"
 }
-make_docker()
+make_container()
 {
   local name="$1"
   shift
   local no_cache use_srv srv_ns args dock_file use_b use_f
   tools/def_params.sh
-  tool_docker_get_opts "$@"
+  tool_container_get_opts "$@"
   [[ -z "$use_b" ]] || name+=".$use_b"
   if [[ -z "$use_srv" ]]; then
     clean_cont $name

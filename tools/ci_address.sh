@@ -10,8 +10,10 @@
 # - ci_coverity:    Configure for coverity scan
 # - ci_pages:       Build doxygen in GitHub
 # - def_params:     Create default GitHub and GitLab parameters files
-# - github_docker:  Logging into GitHub Docker Server
-# - gitlab_docker:  Logging into GitLab Docker Server
+# - github_docker:  Logging into GitHub container Server using docker
+# - github_podman:  Logging into GitHub container Server using podman
+# - gitlab_docker:  Logging into GitLab container Server using docker
+# - gitlab_podman:  Logging into GitLab container Server using podman
 # - ci_build:       Build and install packages
 # - ci_pkgs:        Test with linuxptp
 # - ci_pkgs_no_dev: Test with linuxptp without the development package
@@ -142,27 +144,18 @@ project=$def_project
 EOF
   fi
 }
-docker_dlog()
+container_dlog()
 {
- echo "$2" | docker login $server -u $1 --password-stdin
+ echo "$3" | $1 login $server -u "$2" --password-stdin
 }
-docker_server()
-{
- if [[ -n "$1" ]] && [[ -n "$2" ]] && [[ -n "$3" ]]; then
-   local server="$1"
-   docker_dlog "$2" "$3"
- else
-   echo "No token to login"
- fi
-}
-docker_server_prm()
+container_server_prm()
 {
  def_params
- if [[ -f "$1" ]]; then
+ if [[ -f "$2" ]]; then
    local server namespace project
-   . "$2"
-   local -r a="$(cat "$1")"
-   docker_dlog "${a/:*/}" "${a/*:/}"
+   . "$3"
+   local -r a="$(cat "$2")"
+   container_dlog "$1" "${a/:*/}" "${a/*:/}"
  else
    echo "No token to login"
  fi
@@ -170,16 +163,24 @@ docker_server_prm()
 # Logging into GitHub Docker Server
 github_docker()
 {
- docker_server_prm ~/.gh.token tools/github_params
+ container_server_prm docker ~/.gh.token tools/github_params
 # ~/.gh.token file contain:
 # <user in github>:<personal access token>
+}
+github_podman()
+{
+ container_server_prm podman ~/.gh.token tools/github_params
 }
 # Logging into GitLab Docker Server
 gitlab_docker()
 {
- docker_server_prm ~/.gl.token tools/gitlab_params
+ container_server_prm docker ~/.gl.token tools/gitlab_params
  # ~/.gh.token file contain:
  # <user in gitlab>:<personal access token>
+}
+gitlab_podman()
+{
+ container_server_prm podman ~/.gl.token tools/gitlab_params
 }
 ###############################################################################
 # Build and install packages

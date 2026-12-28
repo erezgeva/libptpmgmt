@@ -29,21 +29,21 @@ jobs:
     steps:
 
     - name: checkout linuxptp repository
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       with:
         repository: nwtime/linuxptp
         path: linuxptp
         persist-credentials: false
 
     - name: checkout clknetsim repository
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       with:
         repository: mlichvar/clknetsim
         path: clknetsim
         persist-credentials: false
 
     - name: checkout libptpmgmt repository
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       with:
         path: libptpmgmt
         persist-credentials: false

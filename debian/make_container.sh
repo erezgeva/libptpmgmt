@@ -5,7 +5,7 @@
 # @author Erez Geva <ErezGeva2@@gmail.com>
 # @copyright © 2021 Erez Geva
 #
-# script to create Docker container for building and create Debian packages
+# script to create container for building and create Debian packages
 # https://www.debian.org/releases/
 # Ver   Name        Release  EOL      Status
 # 13    trixie      2025.08  2028.08  stable
@@ -31,7 +31,7 @@ set_dist_args()
 main()
 {
   local -r base_dir="$(dirname "$(realpath "$0")")"
-  source "$base_dir/../tools/make_docker.sh"
+  source "$base_dir/../tools/make_container.sh"
   local -r repo=http://ftp.de.debian.org/debian
   local -r names='trixie forky'
   local -r arch=$(dpkg --print-architecture) # amd64
@@ -43,7 +43,7 @@ main()
     libgtest-dev libgmock-dev lua-posix
     libssl-dev libgnutls28-dev nettle-dev libsystemd-dev'
   # TODO: installing from local folder
-  # - We need to install 'ruby-dev' at the end of the docker build,
+  # - We need to install 'ruby-dev' at the end of the container build,
   #   as we use a manualy fix 'ruby2-keywords'.
   # - 'libchrony' is not in Debian repositories
   #   build using debian files in 'libchrony.txz'.
@@ -53,7 +53,7 @@ main()
   #############################################################################
   for n in 1-0 {2..4};do dpkgs_arch+=" liblua5.$n-dev";done
   local no_cache use_srv srv_ns args dock_file use_b use_f
-  tool_docker_get_opts "$@"
+  tool_container_get_opts "$@"
   if [[ -z "$use_srv" ]]; then
     for n in $names; do clean_cont $bname$n; done
     local -r bname=deb.

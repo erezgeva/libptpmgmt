@@ -7,7 +7,7 @@
 # GitHub build gentoo container images in 2 stages and upload them
 ###############################################################################
 
-name: gentoo build docker images
+name: gentoo build container images
 
 # Start manually
 on: workflow_dispatch
@@ -22,15 +22,21 @@ env:
 
 # Allow only one concurrent deployment
 concurrency:
-  group: "gentoo"
+  group: "libptpmgmt-gentoo"
 
 jobs:
   gentoo:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        step: [1, 2, 3]
+      fail-fast: true
+    env:
+      STEP: ${{ matrix.step }}
     steps:
 
     - name: checkout repository
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       with:
         persist-credentials: false
 
@@ -42,50 +48,13 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
 
-    - name: build and push
-      if: ${{ github.actor == github.repository_owner }}
-      run: gentoo/make_docker.sh -b1 -tg
-
-  gentoo2:
-    needs: gentoo
-    runs-on: ubuntu-latest
-    steps:
-
-    - name: checkout repository
-      uses: actions/checkout@v6
-      with:
-        persist-credentials: false
-
-    - name: log in to the container registry
-      if: ${{ github.actor == github.repository_owner }}
-      uses: docker/login-action@v4
-      with:
-        registry: ${{ env.REGISTRY }}
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
+#     run: echo "${{ secrets.GITHUB_TOKEN }}" | podman login "${{ env.REGISTRY }}" -u "${{ github.actor }}" --password-stdin
 
     - name: build and push
       if: ${{ github.actor == github.repository_owner }}
-      run: gentoo/make_docker.sh -b2 -tg -fg
-
-  gentoo3:
-    needs: gentoo2
-    runs-on: ubuntu-latest
-    steps:
-
-    - name: checkout repository
-      uses: actions/checkout@v6
-      with:
-        persist-credentials: false
-
-    - name: log in to the container registry
-      if: ${{ github.actor == github.repository_owner }}
-      uses: docker/login-action@v4
-      with:
-        registry: ${{ env.REGISTRY }}
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
-
-    - name: build and push
-      if: ${{ github.actor == github.repository_owner }}
-      run: gentoo/make_docker.sh -b3 -tg -fg
+      run: |
+        if test $STEP -eq 1; then
+          gentoo/make_container.sh -b1 -tg
+        else
+          gentoo/make_container.sh -b$STEP -tg -fg
+        fi
