@@ -77,21 +77,21 @@ JS_TGTS+=v8
 CXXFLAGS_V8+=-DBUILDING_NODE_EXTENSION=1
 CXXFLAGS_V8+= -I$(JS_NODE_DIR) -include node.h
 $(JS_D)/v8/$(SWIG_NAME).o: $(JS_D)/v8/$(SWIG_NAME).cpp $(HEADERS)
-	$Q$(call LLC20,$(CXXFLAGS_V8) $(JSV8INC))
+	$Q$(call LLC_NODE,$(CXXFLAGS_V8) $(JSV8INC))
 V8_SO:=$(JS_D)/v8/$(SWIG_LNAME).node
 $(V8_SO)_LDLIBS+=$(JSV8LIB)
 $(V8_SO): $(JS_D)/v8/$(SWIG_NAME).o $(LIB_NAME_SO)
 	$(SWIG_LD)
 SWIG_ALL+=$(V8_SO)
 $(JS_D)/v8/utest_help.o: $(JS_D)/v8/utest_help.cpp
-	$Q$(call LLC20,$(CXXFLAGS_V8) -Iutest $(JSV8INC))
+	$Q$(call LLC_NODE,$(CXXFLAGS_V8) -Iutest $(JSV8INC))
 V8_UTEST_SO:=$(JS_D)/v8/utest_help.node
 $(V8_UTEST_SO)_LDLIBS=$(JSV8LIB)
 $(V8_UTEST_SO): $(JS_D)/v8/utest_help.o $(LIBUTEST) $(LIB_NAME_SO)
 	$(SWIG_LD)
 ifndef SKIP_CLKMGR
 $(JS_D)/v8/$(CLKMGR_NAME).o: $(JS_D)/v8/$(CLKMGR_NAME).cpp $(HEADERS)
-	$Q$(call LLC20,$(CXXFLAGS_V8) $(JSV8INC) $(CLKMGR_CXXFLAGS))
+	$Q$(call LLC_NODE,$(CXXFLAGS_V8) $(JSV8INC) $(CLKMGR_CXXFLAGS))
 V8_CLKMGR_SO:=$(JS_D)/v8/$(CLKMGR_NAME).node
 $(V8_CLKMGR_SO)_LDLIBS+=$(JSV8LIB)
 $(V8_CLKMGR_SO): $(JS_D)/v8/$(CLKMGR_NAME).o $(CLKMGR_LIB_SO)
@@ -117,14 +117,14 @@ CXXFLAGS_NAPI+=-I$(JS_NODE_DIR)
 $(JS_D)/napi/$(SWIG_NAME).o: $(JS_D)/napi/$(SWIG_NAME).cpp $(HEADERS)
 	$Q$(SED) -i -e '/Napi::Object Init(Napi::Env/ s/Init/InitNapi/'\
 	  -e '/NODE_API_MODULE/ s/Init)/InitNapi)/' $<
-	$(call LLC20,$(CXXFLAGS_NAPI) $(JSNAPIINC))
+	$(call LLC_NODE,$(CXXFLAGS_NAPI) $(JSNAPIINC))
 NAPI_SO:=$(JS_D)/napi/$(SWIG_LNAME).node
 $(NAPI_SO): $(JS_D)/napi/$(SWIG_NAME).o $(LIB_NAME_SO)
 	$(SWIG_LD)
 SWIG_ALL+=$(NAPI_SO)
 ifndef SKIP_CLKMGR
 $(JS_D)/napi/$(CLKMGR_NAME).o: $(JS_D)/napi/$(CLKMGR_NAME).cpp $(HEADERS)
-	$Q$(call LLC20,$(CXXFLAGS_NAPI) $(JSNAPIINC) $(CLKMGR_CXXFLAGS))
+	$Q$(call LLC_NODE,$(CXXFLAGS_NAPI) $(JSNAPIINC) $(CLKMGR_CXXFLAGS))
 NAPI_CLKMGR_SO:=$(JS_D)/napi/$(CLKMGR_NAME).node
 $(NAPI_CLKMGR_SO): $(JS_D)/napi/$(CLKMGR_NAME).o $(CLKMGR_LIB_SO)
 	$(SWIG_LD)

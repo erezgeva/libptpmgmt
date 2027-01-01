@@ -147,6 +147,23 @@ AS_IF([PTPM_GREP_TEST([CC], [" -std="])],
       [PTPM_VAR_SED_COPY([CC], [CC], ['s% -std=.*%%'])])
 AS_IF([PTPM_GREP_TEST([CXX], [" -std="])],
       [PTPM_VAR_SED_COPY([CXX], [CXX], ['s% -std=.*%%'])])
+AS_VAR_SET([USE_CXX_MAIN], [11])
+AC_ARG_WITH([cpp-std],
+            [AS_HELP_STRING([--with-cpp-std=<standard>],
+                            [select library main C++ standard @<:@default=11@:>@])],
+            [AS_CASE([$withval],
+                     dnl Supported C++ standards
+                     [14|17|20|23|26|29],
+                     [AS_VAR_COPY([USE_CXX_MAIN], [withval])])])
+AC_SUBST([USE_CXX_MAIN])
+AS_VAR_SET([USE_CXX_GTEST_STD], [17])
+AS_VERSION_COMPARE([17], [$USE_CXX_MAIN],
+                   [AS_VAR_COPY([USE_CXX_GTEST_STD], [USE_CXX_MAIN])]) dnl above 17
+AC_SUBST([USE_CXX_GTEST_STD])
+AS_VAR_SET([USE_CXX_NODE_STD], [20])
+AS_VERSION_COMPARE([20], [$USE_CXX_MAIN],
+                   [AS_VAR_COPY([USE_CXX_NODE_STD], [USE_CXX_MAIN])]) dnl above 20
+AC_SUBST([USE_CXX_NODE_STD])
 AC_ARG_VAR([INSTALL], [The install tool])
 AC_PROG_INSTALL
 AC_PROG_MKDIR_P

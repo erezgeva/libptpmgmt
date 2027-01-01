@@ -544,7 +544,7 @@ config_report()
    PANDOC PACKAGE_VERSION CXX_VERSION CXX CC_VERSION CC CHRPATH PATCHELF
    HAVE_SSL_HEADER HAVE_GCRYPT_HEADER HAVE_GNUTLS_HEADER HAVE_NETTLE_HEADER
    PERL5_HAVE_TEST LUA_UNIT_VERS JAVA_MINVER JAVA_JUNIT_API
-   NODEJS NODEJS_VER JSV8EN JSNAPIEN JSCEN JSCVER'
+   NODEJS NODEJS_VER JSV8EN JSNAPIEN JSCEN JSCVER USE_CXX_MAIN'
  local langs='tcl perl5 python3 ruby php lua go java javascript'
  local $list $langs
  read_defs $list
@@ -624,7 +624,7 @@ config_report()
  cat << EOF
 ========================== Config ==========================
 Version '$PACKAGE_VERSION' build $bon endian $USE_ENDIAN
-compilers $CXX $CXX_VERSION, $CC $CC_VERSION
+compilers $CXX $CXX_VERSION, $CC $CC_VERSION, C++ standard $USE_CXX_MAIN
 libchrony '$chrony' markdown '$markdown' rpath '$rpath' cmark '$cmark'
 ssl '$ssl' gcrypt '$gcrypt' gnutls '$gnutls' nettle '$nettle'
 Doxygen '$doxy' dot '$dver' Pandoc '$pandoc' pdf2svg '$pdf2svg'

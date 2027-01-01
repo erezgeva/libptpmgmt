@@ -100,20 +100,24 @@ main()
  source tools/util.sh
  local -i jobs=1 # Number of Make parallel jobs
  local nocolor gstatus
+ local -a add_configs
  if [[ "$GITHUB_ACTIONS" = "true" ]] && [[ `id -u` -ne 0 ]]; then
    nocolor=yes
  fi
- while getopts 'oj:' opt; do
+ while getopts 'oj:s:' opt; do
    case $opt in
      o)
        nocolor=yes
+       ;;
+     s)
+       add_configs+=(with-cpp-std=$OPTARG)
        ;;
      j)
        jobs="0 + $OPTARG"
        ;;
    esac
  done
- if [[ $jobs -le 0 ]]; then
+ if [[ $jobs -lt 1 ]]; then
    jobs=1
  fi
  local n m out dist dname dist_clean_more
@@ -177,10 +181,13 @@ main()
  autoreconf -i && autoheader
  # Were is Gentoo defualt configure setting?
  # This is after the build flags, we use 64 bits container.
- local -r gentoo_cfg='--prefix=/usr --sysconfdir=/etc --localstatedir=/var/lib
+ local gentoo_cfg='--prefix=/usr --sysconfdir=/etc --localstatedir=/var/lib
    --libdir=/usr/lib64'
+ for n in "${add_configs[@]}"; do
+   gentoo_cfg+=" --$n"
+ done
  if $not_gentoo; then
-   ecmd make config $mk_noc
+   ecmd make config $mk_noc "${add_configs[@]}"
  else
    ecmd ./configure $gentoo_cfg
  fi
@@ -206,7 +213,7 @@ main()
  echo " * Configure with clang"
  # Use clang
  if $not_gentoo; then
-   ecmd make config $mk_noc CC=clang CXX=clang++
+   ecmd make config $mk_noc CC=clang CXX=clang++ "${add_configs[@]}"
  else
    # Add clang to path
    local -r lvm_p="$(ls -d /usr/lib/llvm/*/bin 2> /dev/null | sort -n | tail -1)"

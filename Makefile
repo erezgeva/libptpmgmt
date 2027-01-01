@@ -396,7 +396,7 @@ ifeq ($(findstring -O,$(CXXFLAGS)),)
 # Add debug optimization, unless we already have an optimization :-)
 override CXXFLAGS+=-Og
 endif # find '-O'
-override CXXFLAGS+=-Wdate-time -Wall -std=c++11 -g -I$(SRC) -I$(PUB)
+override CXXFLAGS+=-Wdate-time -Wall -std=c++$(USE_CXX_MAIN) -g -I$(SRC) -I$(PUB)
 # Add warnings from -Wextra
 override CXXFLAGS+=-Wtype-limits -Wdeprecated-copy -Wundef
 # Ignore deprecated functions in pub/opt.h and pub/init.h pub/json.h pub/c/json.h
@@ -430,8 +430,8 @@ PMC_OBJS:=$(subst $(PMC_DIR)/,$(OBJ_DIR)/,$(patsubst %.cpp,%.o,\
 $(OBJ_DIR)/ver.lo: override CXXFLAGS+=-DVER_MAJ=$(ver_maj)\
   -DVER_MIN=$(ver_min) -DVER_VAL=$(PACKAGE_VERSION_VAL)
 LLC=$(Q_LCC)$(CXX) $(CXXFLAGS) $(CXXFLAGS_SWIG) -fPIC -DPIC -I. $1 -c $< -o $@
-CXXFLAGS20=$(filter-out -std=%,$(CXXFLAGS)) -std=c++20
-LLC20=$(Q_LCC)$(CXX) $(CXXFLAGS20) $(CXXFLAGS_SWIG) -fPIC -DPIC -I. $1 -c $< -o $@
+CXXFLAGS_NODE=$(filter-out -std=%,$(CXXFLAGS)) -std=c++$(USE_CXX_NODE_STD)
+LLC_NODE=$(Q_LCC)$(CXX) $(CXXFLAGS_NODE) $(CXXFLAGS_SWIG) -fPIC -DPIC -I. $1 -c $< -o $@
 ifdef CHRPATH
 RMRPATH=$(CHRPATH) -d $1
 else

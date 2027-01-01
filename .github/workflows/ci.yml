@@ -146,6 +146,28 @@ jobs:
     - name: test clock manager with clknetsim without the development package
       run: timeout 50 libptpmgmt/clkmgr/tool/sim.sh 1
 
+  standard:
+    runs-on: ubuntu-latest
+    name: C++ {{ matrix.std }}
+    strategy:
+      matrix:
+        std: [14, 17, 20, 23, 26, 29]
+      fail-fast: false
+    container:
+      image: ghcr.io/erezgeva/deb.forky:latest
+    env:
+      STD: {{ matrix.std }}
+
+    - name: checkout repository
+      uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - name: continuous integration
+      run: |
+        chown -R $USER:$USER ..
+        su $USER -c tools/ci.sh -s $STD
+
   abi:
     runs-on: ubuntu-latest
     container:
