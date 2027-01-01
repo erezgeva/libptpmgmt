@@ -431,7 +431,8 @@ $(OBJ_DIR)/ver.lo: override CXXFLAGS+=-DVER_MAJ=$(ver_maj)\
   -DVER_MIN=$(ver_min) -DVER_VAL=$(PACKAGE_VERSION_VAL)
 LLC=$(Q_LCC)$(CXX) $(CXXFLAGS) $(CXXFLAGS_SWIG) -fPIC -DPIC -I. $1 -c $< -o $@
 CXXFLAGS_NODE=$(filter-out -std=%,$(CXXFLAGS)) -std=c++$(USE_CXX_NODE_STD)
-LLC_NODE=$(Q_LCC)$(CXX) $(CXXFLAGS_NODE) $(CXXFLAGS_SWIG) -fPIC -DPIC -I. $1 -c $< -o $@
+LLC_NODE=$(Q_LCC)$(CXX) $(CXXFLAGS_NODE) $(CXXFLAGS_SWIG) -fPIC -DPIC -I. $1\
+  -c $< -o $@
 ifdef CHRPATH
 RMRPATH=$(CHRPATH) -d $1
 else
@@ -893,7 +894,7 @@ $(CONF_FILES_MORE): configure
 ifneq ($(filter config,$(MAKECMDGOALS)),)
 ifneq ($(NONPHONY_TGT_ALL),)
 $(eval $(call phony,$(NONPHONY_TGT_ALL)))
-MORE_CONFIG:=$(foreach n,$(NONPHONY_TGT_ALL),--$n)
+MORE_CONFIG:=$(foreach n,$(subst @,=,$(NONPHONY_TGT_ALL)),--$n)
 endif # $(NONPHONY_TGT_ALL)
 endif # filter config,$(MAKECMDGOALS)
 # Debian default configuration

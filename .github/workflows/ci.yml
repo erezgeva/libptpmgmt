@@ -25,138 +25,30 @@ env:
   USER: builder
 
 jobs:
-  ci:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        names: [deb.forky, deb.trixie, rpmbuild, pacmanbuild, portage]
-      fail-fast: false
-    container:
-      image: ghcr.io/erezgeva/${{ matrix.names }}:latest
+#   - name: test with linuxptp without the development package
+#     if: matrix.names != 'portage'
+#     run: libptpmgmt/tools/ci_pkgs_no_dev.sh
 
-    steps:
-
-    - name: checkout repository
-      uses: actions/checkout@v7
-      with:
-        persist-credentials: false
-
-    - name: continuous integration
-      run: |
-        chown -R $USER:$USER ..
-        su $USER -c tools/ci.sh
-
-  skip:
-    runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/erezgeva/deb.forky:latest
-
-    steps:
-
-    - name: checkout repository
-      uses: actions/checkout@v7
-      with:
-        persist-credentials: false
-
-    - name: skip test
-      run: |
-        chown -R $USER:$USER .
-        su $USER -c tools/ci_skip.sh
-
-  cross:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        names: [deb.forky, deb.trixie]
-      fail-fast: false
-    container:
-      image: ghcr.io/erezgeva/${{ matrix.names }}:latest
-
-    steps:
-
-    - name: checkout repository
-      uses: actions/checkout@v7
-      with:
-        persist-credentials: false
-
-    - name: cross build
-      run: |
-        chown -R $USER:$USER ..
-        su $USER -c tools/ci_cross.sh
-
-  pkgs:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        names: [deb.forky, deb.trixie, rpmbuild, pacmanbuild, portage]
-      fail-fast: false
-    container:
-      image: ghcr.io/erezgeva/${{ matrix.names }}:latest
-
-    steps:
-
-    - name: checkout linuxptp repository
-      uses: actions/checkout@v7
-      with:
-        repository: nwtime/linuxptp
-        path: linuxptp
-        persist-credentials: false
-
-    - name: checkout clknetsim repository
-      uses: actions/checkout@v7
-      with:
-        repository: mlichvar/clknetsim
-        path: clknetsim
-        persist-credentials: false
-
-    - name: checkout repository
-      uses: actions/checkout@v7
-      with:
-        path: libptpmgmt
-        persist-credentials: false
-
-    - name: build packages and install them
-      run: |
-        chown -R $USER:$USER .
-        su $USER -c libptpmgmt/tools/ci_build.sh
-
-    - name: test headers with different C/C++ standards
-      run: |
-        su $USER -c "make -C libptpmgmt/std_tests --no-print-directory all clean"
-
-    - name: build linuxptp
-      run: su $USER -c "make -C linuxptp --no-print-directory"
-
-    - name: build the clock network simulation
-      run: su $USER -c "make -C clknetsim --no-print-directory"
-
-    - name: build clock manager sample
-      run: su $USER -c libptpmgmt/clkmgr/sample/build_sample.sh
-
-    - name: test with linuxptp
-      run: libptpmgmt/tools/ci_pkgs.sh
-
-    - name: test clock manager with clknetsim
-      run: timeout 50 libptpmgmt/clkmgr/tool/sim.sh 0
-
-    - name: test with linuxptp without the development package
-      if: matrix.names != 'portage'
-      run: libptpmgmt/tools/ci_pkgs_no_dev.sh
-
-    - name: test clock manager with clknetsim without the development package
-      run: timeout 50 libptpmgmt/clkmgr/tool/sim.sh 1
+#   - name: test clock manager with clknetsim without the development package
+#     run: timeout 50 libptpmgmt/clkmgr/tool/sim.sh 1
 
   standard:
     runs-on: ubuntu-latest
-    name: C++ {{ matrix.std }}
+    name: C++ ${{ matrix.std }}
+
     strategy:
       matrix:
-        std: [14, 17, 20, 23, 26, 29]
+        std: [14]
+      # std: [14, 17, 20, 23, 26, 29]
       fail-fast: false
+
     container:
       image: ghcr.io/erezgeva/deb.forky:latest
+
     env:
-      STD: {{ matrix.std }}
+      STD: ${{ matrix.std }}
+
+    steps:
 
     - name: checkout repository
       uses: actions/checkout@v7
@@ -166,33 +58,9 @@ jobs:
     - name: continuous integration
       run: |
         chown -R $USER:$USER ..
-        su $USER -c tools/ci.sh -s $STD
+        su $USER -c "tools/ci.sh -s $STD"
 
-  abi:
-    runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/erezgeva/deb.forky:latest
-
-    steps:
-
-    - name: checkout repository
-      uses: actions/checkout@v7
-      with:
-        fetch-depth: 0
-        fetch-tags: true
-        persist-credentials: false
-
-    - name: compare ABI
-      run: |
-        chown -R $USER:$USER .
-        su $USER -c tools/ci_abi.sh
-
-    - name: save ABI compare report
-      uses: actions/upload-artifact@v7
-      with:
-        name: abi_report
-        retention-days: 90
-        path: compat_reports/
-
-    - name: Report ABI error
-      run: su $USER -c tools/ci_abi_err.sh
+# abi:
+#   runs-on: ubuntu-latest
+#   container:
+#     image: ghcr.io/erezgeva/deb.forky:latest

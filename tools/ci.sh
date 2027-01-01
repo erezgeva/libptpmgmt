@@ -183,11 +183,14 @@ main()
  # This is after the build flags, we use 64 bits container.
  local gentoo_cfg='--prefix=/usr --sysconfdir=/etc --localstatedir=/var/lib
    --libdir=/usr/lib64'
+ local mk_add_configs
  for n in "${add_configs[@]}"; do
    gentoo_cfg+=" --$n"
+   # Make replace the '@' back to '=' and prefix with '--'
+   mk_add_configs+=" ${n/=/@}"
  done
  if $not_gentoo; then
-   ecmd make config $mk_noc "${add_configs[@]}"
+   ecmd make config $mk_noc $mk_add_configs
  else
    ecmd ./configure $gentoo_cfg
  fi
@@ -213,7 +216,7 @@ main()
  echo " * Configure with clang"
  # Use clang
  if $not_gentoo; then
-   ecmd make config $mk_noc CC=clang CXX=clang++ "${add_configs[@]}"
+   ecmd make config $mk_noc CC=clang CXX=clang++ $mk_add_configs
  else
    # Add clang to path
    local -r lvm_p="$(ls -d /usr/lib/llvm/*/bin 2> /dev/null | sort -n | tail -1)"
