@@ -115,10 +115,6 @@ verCheck=$(call verCheckDo,$(firstword $(subst ., ,$1 0 0 0)),$(word 2,\
 rmdir=for n in $1;do if test -d "$$n";then rmdir -p --ignore-fail-on-non-empty\
   "$$n";fi;done
 
-# Make support new file function
-ifeq ($(call cmp,$(MAKE_VERSION),4.2),)
-USE_FILE_OP:=1
-endif
 define lbase
 A
 
@@ -584,6 +580,10 @@ CXXFLAGS_SWIG+=-Wno-sometimes-uninitialized
 CXXFLAGS_PERL+=-Wno-implicit-const-int-float-conversion
 CXXFLAGS_TCL+=-Wno-missing-braces
 endif # USE_CLANG_CPP_COMPILE
+ifeq ($(call verCheck,$(USE_CXX_MAIN),17),)
+# warning "<cstdbool> is deprecated in C++17
+CXXFLAGS_RUBY+=-Wno-error=cpp
+endif
 ifdef USE_DEPS
 # Add dependencies for swig files during swig compilation
 SWIG_DEPS=-MT $@ -MMD -MP -MF $(basename $@)_i.d
@@ -973,3 +973,6 @@ ifdef NOPARALLEL
 # Use to prevent parallel building
 .NOTPARALLEL: all
 endif
+
+test:
+	:
