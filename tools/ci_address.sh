@@ -624,7 +624,8 @@ config_report()
  cat << EOF
 ========================== Config ==========================
 Version '$PACKAGE_VERSION' build $bon endian $USE_ENDIAN
-compilers $CXX $CXX_VERSION, $CC $CC_VERSION, C++ standard $USE_CXX_MAIN
+compilers $CXX $CXX_VERSION, $CC $CC_VERSION
+C++ standard $USE_CXX_MAIN
 libchrony '$chrony' markdown '$markdown' rpath '$rpath' cmark '$cmark'
 ssl '$ssl' gcrypt '$gcrypt' gnutls '$gnutls' nettle '$nettle'
 Doxygen '$doxy' dot '$dver' Pandoc '$pandoc' pdf2svg '$pdf2svg'
